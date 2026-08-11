@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
+	import { cubicOut } from 'svelte/easing';
 	import { fade, fly, slide } from 'svelte/transition';
-
 	let currentSlide = $state(0);
 	let slideDirection = $state<'next' | 'prev'>('next');
-	let zoom = $state(1.2);
+	let zoom = $state(1);
 
 	let activeVmLayer = $state<string | null>(null);
 	let activeContainerLayer = $state<string | null>(null);
@@ -325,75 +325,182 @@
 </svelte:head>
 
 <main
-	class="relative flex flex-col overflow-hidden bg-[#FAFBFD] font-sans text-slate-800 select-none"
+	class="relative flex h-dvh w-screen overflow-hidden bg-black font-sans text-slate-900 select-none"
 >
-	<div class="flex flex-1 items-center justify-center overflow-hidden">
-		<div
-			class="relative flex h-152 w-full max-w-272 flex-col overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-[0_12px_40px_rgba(0,0,0,0.03)]"
-		>
-			{#key currentSlide}
-				<div
-					class="flex flex-1 flex-col overflow-y-auto p-12"
-					in:fly={{
-						x: slideDirection === 'next' ? 40 : -40,
-						duration: 400,
-						delay: 150,
-						opacity: 0
-					}}
-					out:fade={{ duration: 100 }}
-				>
-					<!-- SLIDE 0: TITLE SLIDE -->
+	<div class="relative flex h-full w-full flex-col overflow-hidden bg-white">
+		{#key currentSlide}
+			<div
+				class="absolute inset-0 flex flex-col overflow-y-auto p-4 text-lg"
+				in:fly={{
+					x: slideDirection === 'next' ? 80 : -80,
+					duration: 500,
+					easing: cubicOut,
+					opacity: 0
+				}}
+				out:fly={{
+					x: slideDirection === 'next' ? -80 : 80,
+					duration: 350,
+					easing: cubicOut,
+					opacity: 0
+				}}
+			>
+				<!-- Summit-Grade Content Wrapper: Natively centers on ultra-wides while covering full-screen view -->
+				<div class="mx-auto flex h-full w-full max-w-7xl flex-col justify-between">
 					{#if currentSlide === 0}
-						<div class="flex h-full flex-col items-start justify-between">
-							<div
-								class="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold tracking-wider text-blue-600 uppercase"
-							>
-								Professional Curriculum Series
+						<div class="mx-auto flex h-full w-full max-w-7xl flex-col justify-between py-12">
+							<div class="flex w-full justify-start">
+								<div
+									class="rounded-full border border-blue-200/60 bg-blue-50/80 px-4 py-1.5 text-xs font-bold tracking-wider text-blue-700 uppercase shadow-xs backdrop-blur-sm"
+								>
+									Developer Guide & Hands-on Deep Dive
+								</div>
 							</div>
-							<div class="my-auto space-y-4">
-								<h1 class="text-5xl leading-tight font-extrabold tracking-tight text-slate-900">
-									CONTAINERIZATION
-								</h1>
-								<h2 class="max-w-2xl text-2xl leading-relaxed font-light text-slate-500">
-									Virtualization vs. Containers, Docker Architecture, CLI breakdowns, Compose
-									Multi-Service Stacks, & Kubernetes Orchestration.
-								</h2>
-							</div>
+
 							<div
-								class="flex w-full items-center justify-between border-t border-slate-100 pt-6 text-xs text-slate-400"
+								class="my-auto grid w-full grid-cols-1 items-center gap-12 md:grid-cols-2 md:gap-24"
 							>
-								<div>DevOps & Cloud-Native Systems Engineering</div>
-								<div>Use Left/Right Arrow Keys or Space to Navigate</div>
+								<div class="flex flex-col items-start space-y-6">
+									<h1
+										class="text-4xl leading-[0.95] font-extrabold tracking-tighter text-slate-950 sm:text-5xl md:text-6xl"
+									>
+										Containerization<br />& Orchestration
+									</h1>
+									<p
+										class="max-w-xl text-xl leading-relaxed font-normal text-slate-600 sm:text-2xl"
+									>
+										Master the core ecosystem: Virtualization vs. Containers, Docker Architecture,
+										CLI deep-dives, Compose Multi-Service Stacks, and Kubernetes Orchestration.
+									</p>
+								</div>
+
+								<!-- Right Column: Featured Technologies (Big Logos) -->
+								<div class="flex w-full flex-col gap-6 md:pl-12">
+									<h3 class="text-xs font-bold tracking-widest text-slate-400 uppercase">
+										Featured Technologies
+									</h3>
+
+									<div
+										class="group relative flex w-full items-center gap-6 rounded-3xl border border-slate-100 bg-slate-50 p-6 shadow-inner transition-all duration-300 hover:border-blue-100 hover:bg-white hover:shadow-lg"
+									>
+										<div
+											class="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5 transition-all duration-300 group-hover:scale-105"
+										>
+											<img
+												src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/docker/docker-original.svg"
+												alt="Docker Logo"
+												class="h-16 w-16"
+											/>
+										</div>
+										<div class="flex flex-col">
+											<span class="text-3xl font-bold text-slate-950">Docker</span>
+											<span class="mt-1 text-slate-600">Engine & Compose</span>
+										</div>
+										<div
+											class="absolute top-6 right-6 opacity-0 transition-opacity group-hover:opacity-100"
+										>
+											<svg
+												class="h-6 w-6 text-blue-500"
+												fill="none"
+												viewBox="0 0 24 24"
+												stroke="currentColor"
+												><path
+													stroke-linecap="round"
+													stroke-linejoin="round"
+													stroke-width="2"
+													d="M13 7l5 5m0 0l-5 5m5-5H6"
+												/></svg
+											>
+										</div>
+									</div>
+
+									<!-- Kubernetes Card -->
+									<div
+										class="group relative flex w-full items-center gap-6 rounded-3xl border border-slate-100 bg-slate-50 p-6 shadow-inner transition-all duration-300 hover:border-blue-100 hover:bg-white hover:shadow-lg"
+									>
+										<div
+											class="flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5 transition-all duration-300 group-hover:scale-105"
+										>
+											<img
+												src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/kubernetes/kubernetes-plain.svg"
+												alt="Kubernetes Logo"
+												class="h-16 w-16"
+											/>
+										</div>
+										<div class="flex flex-col">
+											<span class="text-3xl font-bold text-slate-950">Kubernetes</span>
+											<span class="mt-1 text-slate-600">Orchestration & Scaling</span>
+										</div>
+										<div
+											class="absolute top-6 right-6 opacity-0 transition-opacity group-hover:opacity-100"
+										>
+											<svg
+												class="h-6 w-6 text-blue-500"
+												fill="none"
+												viewBox="0 0 24 24"
+												stroke="currentColor"
+												><path
+													stroke-linecap="round"
+													stroke-linejoin="round"
+													stroke-width="2"
+													d="M13 7l5 5m0 0l-5 5m5-5H6"
+												/></svg
+											>
+										</div>
+									</div>
+								</div>
+							</div>
+
+							<!-- Footer: Context, Social ID & Clear Navigation Instruction -->
+							<div
+								class="flex w-full items-center justify-between border-t border-slate-100 pt-6 text-sm font-medium text-slate-400"
+							>
+								<div class="flex items-center gap-3">
+									<a
+										href="https://thankyoucode.vercel.app/"
+										target="_blank"
+										rel="noopener noreferrer"
+										class="text-blue-600"
+									>
+										@thankyoucode &bull; <strong class="text-slate-700">Kishan Jat</strong> &bull;
+										<i class="font-normal text-slate-500">Built with curiosity</i>
+									</a>
+								</div>
+								<div
+									class="rounded border border-slate-200 bg-slate-100 px-3 py-1 font-mono text-xs text-slate-500 shadow-xs"
+								>
+									Navigation: Use Left/Right Arrow Keys or Space to Navigate
+								</div>
 							</div>
 						</div>
-
 						<!-- SLIDE 1: WHAT IS CONTAINERIZATION -->
 					{:else if currentSlide === 1}
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#FF9900]"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>Introduction</span
 								>
 							</div>
 
 							<div class="my-auto space-y-6">
-								<h2 class="text-3xl font-bold text-slate-900">What is Containerization?</h2>
+								<h2 class="text-4xl font-bold tracking-tight text-slate-900">
+									What is Containerization?
+								</h2>
 
 								<blockquote
-									class="rounded-r-lg border-l-4 border-[#FF9900] bg-slate-50 py-2 pr-4 pl-6 text-xl leading-relaxed font-medium text-slate-700 italic"
+									class="rounded-r-lg border-l-4 border-[#FF9900] bg-slate-50 py-2 pr-4 pl-6 text-xl font-medium text-slate-700 italic"
 								>
 									"Containerization is a software deployment process that bundles an application’s
 									code with all the files and libraries it needs to run on any infrastructure."
-									<span class="mt-2 block text-right text-xs font-bold text-slate-400"
+									<span class="mt-2 block text-right text-sm font-bold text-slate-400"
 										>— AWS Official Definition</span
 									>
 								</blockquote>
 
-								<div class="grid grid-cols-2 gap-8 pt-4 text-sm">
+								<div class="grid grid-cols-2 gap-8 pt-4">
 									<div class="space-y-2">
 										<h3 class="font-semibold text-slate-800">Traditional Deployment</h3>
-										<p class="leading-relaxed text-slate-600">
+										<p class="">
 											Required OS-specific builds matching target machines. Application components
 											were coupled directly with local OS system-wide runtime libraries, risking
 											version mismatch conflicts and execution failures.
@@ -401,7 +508,7 @@
 									</div>
 									<div class="space-y-2">
 										<h3 class="font-semibold text-slate-800">Containerized Deployment</h3>
-										<p class="leading-relaxed text-slate-600">
+										<p class="">
 											Packages application binaries and system configurations into a single,
 											immutable unit (container image). Runs consistently across any host operating
 											system that supports a container engine.
@@ -409,9 +516,7 @@
 									</div>
 								</div>
 							</div>
-							<div class="mt-2 text-xs text-slate-400">
-								Source: Amazon Web Services (AWS) Developer Portal
-							</div>
+							<div class="mt-2 text-sm">Source: Amazon Web Services (AWS) Developer Portal</div>
 						</div>
 
 						<!-- SLIDE 2: VIRTUALIZATION VS CONTAINERIZATION (CONCEPTS) -->
@@ -419,13 +524,13 @@
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#FF9900]"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>Introduction</span
 								>
 							</div>
 
 							<div class="my-auto space-y-6">
-								<h2 class="text-3xl font-bold text-slate-900">
+								<h2 class="text-4xl font-bold tracking-tight text-slate-900">
 									Virtualization vs. Containerization
 								</h2>
 
@@ -435,12 +540,12 @@
 											<div class="h-3 w-3 rounded-full bg-red-400"></div>
 											<h3 class="text-lg font-bold text-slate-800">Virtual Machines (VMs)</h3>
 										</div>
-										<p class="text-sm leading-relaxed text-slate-600">
+										<p class="">
 											<strong>Hardware-Level Virtualization</strong>: Emulates physical hardware
 											using a Hypervisor. Each VM packages its own complete guest operating system,
 											including kernel, device drivers, and system directories.
 										</p>
-										<ul class="list-inside list-disc space-y-2 pt-2 text-xs text-slate-500">
+										<ul class="list-inside list-disc space-y-2 pt-2">
 											<li>High memory and storage footprint (gigabytes)</li>
 											<li>Slower start times (minutes to boot guest OS)</li>
 											<li>Translation layer performance penalty</li>
@@ -452,12 +557,12 @@
 											<div class="h-3 w-3 rounded-full bg-[#2496ED]"></div>
 											<h3 class="text-lg font-bold text-slate-800">Containers</h3>
 										</div>
-										<p class="text-sm leading-relaxed text-slate-600">
+										<p class="">
 											<strong>Operating System Virtualization</strong>: Virtualizes the OS
 											user-space. Containers share the single host kernel and run as isolated
 											processes directly on the host machine.
 										</p>
-										<ul class="list-inside list-disc space-y-2 pt-2 text-xs text-slate-500">
+										<ul class="list-inside list-disc space-y-2 pt-2">
 											<li>Minimal resource usage (megabytes)</li>
 											<li>Instant start-up (milliseconds)</li>
 											<li>Near bare-metal performance, no Hypervisor overhead</li>
@@ -465,7 +570,7 @@
 									</div>
 								</div>
 							</div>
-							<div class="mt-2 text-xs text-slate-400">
+							<div class="mt-2 text-sm">
 								Comparison of abstraction levels: Hardware vs. OS kernel
 							</div>
 						</div>
@@ -482,9 +587,7 @@
 
 							<div class="my-auto grid w-full grid-cols-10 items-center gap-8">
 								<div class="col-span-3 space-y-1.5">
-									<h3
-										class="mb-2 text-center text-base font-bold tracking-wider text-slate-500 uppercase"
-									>
+									<h3 class="mb-2 text-center text-base font-bold tracking-wider uppercase">
 										Virtual Machine
 									</h3>
 
@@ -492,7 +595,7 @@
 									<div
 										role="button"
 										tabindex="0"
-										class="cursor-pointer rounded-lg border border-green-200 px-4 py-2.5 text-center text-sm font-bold transition-all {activeVmLayer ===
+										class="cursor-pointer rounded-lg border border-green-200 px-4 py-2.5 text-center font-bold transition-all {activeVmLayer ===
 										'app'
 											? 'scale-[1.03] bg-green-500 text-white'
 											: 'bg-green-50 text-green-700'}"
@@ -506,7 +609,7 @@
 									<div
 										role="button"
 										tabindex="0"
-										class="cursor-pointer rounded-lg border border-emerald-200 px-4 py-2.5 text-center text-sm font-bold transition-all {activeVmLayer ===
+										class="cursor-pointer rounded-lg border border-emerald-200 px-4 py-2.5 text-center font-bold transition-all {activeVmLayer ===
 										'bins'
 											? 'scale-[1.03] bg-emerald-500 text-white'
 											: 'bg-emerald-50 text-emerald-700'}"
@@ -519,7 +622,7 @@
 									<div
 										role="button"
 										tabindex="0"
-										class="cursor-pointer rounded-lg border border-red-200 px-4 py-3 text-center text-sm font-bold transition-all {activeVmLayer ===
+										class="cursor-pointer rounded-lg border border-red-200 px-4 py-3 text-center font-bold transition-all {activeVmLayer ===
 										'guest'
 											? 'scale-[1.03] bg-red-500 text-white'
 											: 'bg-red-50 text-red-700'}"
@@ -532,7 +635,7 @@
 									<div
 										role="button"
 										tabindex="0"
-										class="cursor-pointer rounded-lg border border-amber-200 px-4 py-3 text-center text-sm font-bold transition-all {activeVmLayer ===
+										class="cursor-pointer rounded-lg border border-amber-200 px-4 py-3 text-center font-bold transition-all {activeVmLayer ===
 										'hypervisor'
 											? 'scale-[1.03] bg-amber-500 text-white'
 											: 'bg-amber-50 text-amber-700'}"
@@ -545,7 +648,7 @@
 									<div
 										role="button"
 										tabindex="0"
-										class="cursor-pointer rounded-lg border border-slate-200 px-4 py-2.5 text-center text-sm font-bold transition-all {activeVmLayer ===
+										class="cursor-pointer rounded-lg border border-slate-200 px-4 py-2.5 text-center font-bold transition-all {activeVmLayer ===
 										'host'
 											? 'scale-[1.03] bg-slate-700 text-white'
 											: 'bg-slate-100 text-slate-600'}"
@@ -558,7 +661,7 @@
 									<div
 										role="button"
 										tabindex="0"
-										class="cursor-pointer rounded-lg border border-slate-300 px-4 py-2.5 text-center text-sm font-bold transition-all {activeVmLayer ===
+										class="cursor-pointer rounded-lg border border-slate-300 px-4 py-2.5 text-center font-bold transition-all {activeVmLayer ===
 										'hardware'
 											? 'scale-[1.03] bg-slate-900 text-white'
 											: 'bg-slate-200 text-slate-800'}"
@@ -571,9 +674,7 @@
 
 								<!-- Container Stack -->
 								<div class="col-span-3 space-y-1.5">
-									<h3
-										class="mb-2 text-center text-base font-bold tracking-wider text-slate-500 uppercase"
-									>
+									<h3 class="mb-2 text-center text-base font-bold tracking-wider uppercase">
 										Containerization
 									</h3>
 									<!-- Container Stack Layers -->
@@ -581,7 +682,7 @@
 									<div
 										role="button"
 										tabindex="0"
-										class="cursor-pointer rounded-lg border border-green-200 px-4 py-2.5 text-center text-sm font-bold transition-all {activeContainerLayer ===
+										class="cursor-pointer rounded-lg border border-green-200 px-4 py-2.5 text-center font-bold transition-all {activeContainerLayer ===
 										'app'
 											? 'scale-[1.03] bg-green-500 text-white'
 											: 'bg-green-50 text-green-700'}"
@@ -594,7 +695,7 @@
 									<div
 										role="button"
 										tabindex="0"
-										class="cursor-pointer rounded-lg border border-emerald-200 px-4 py-2.5 text-center text-sm font-bold transition-all {activeContainerLayer ===
+										class="cursor-pointer rounded-lg border border-emerald-200 px-4 py-2.5 text-center font-bold transition-all {activeContainerLayer ===
 										'bins'
 											? 'scale-[1.03] bg-emerald-500 text-white'
 											: 'bg-emerald-50 text-emerald-700'}"
@@ -607,7 +708,7 @@
 									<div
 										role="button"
 										tabindex="0"
-										class="cursor-pointer rounded-lg border border-blue-200 px-4 py-6 text-center text-sm font-bold transition-all {activeContainerLayer ===
+										class="cursor-pointer rounded-lg border border-blue-200 px-4 py-6 text-center font-bold transition-all {activeContainerLayer ===
 										'engine'
 											? 'scale-[1.03] bg-[#2496ED] text-white'
 											: 'bg-blue-50 text-[#2496ED]'}"
@@ -620,7 +721,7 @@
 									<div
 										role="button"
 										tabindex="0"
-										class="cursor-pointer rounded-lg border border-slate-200 px-4 py-3 text-center text-sm font-bold transition-all {activeContainerLayer ===
+										class="cursor-pointer rounded-lg border border-slate-200 px-4 py-3 text-center font-bold transition-all {activeContainerLayer ===
 										'host'
 											? 'scale-[1.03] bg-slate-700 text-white'
 											: 'bg-slate-100 text-slate-600'}"
@@ -633,7 +734,7 @@
 									<div
 										role="button"
 										tabindex="0"
-										class="cursor-pointer rounded-lg border border-slate-300 px-4 py-2.5 text-center text-sm font-bold transition-all {activeContainerLayer ===
+										class="cursor-pointer rounded-lg border border-slate-300 px-4 py-2.5 text-center font-bold transition-all {activeContainerLayer ===
 										'hardware'
 											? 'scale-[1.03] bg-slate-900 text-white'
 											: 'bg-slate-200 text-slate-800'}"
@@ -650,40 +751,40 @@
 								>
 									{#if activeVmLayer}
 										<div in:fade={{ duration: 100 }}>
-											<span class="text-xs font-bold tracking-wider text-red-500 uppercase"
+											<span class="font-bold tracking-wider text-red-500 uppercase"
 												>Virtual Machine</span
 											>
 											<h4 class="mt-1.5 text-lg font-bold text-slate-800">
 												{vmLayerInfo[activeVmLayer].title}
 											</h4>
-											<p class="mt-2.5 text-sm leading-relaxed text-slate-600">
+											<p class="mt-2.5">
 												{vmLayerInfo[activeVmLayer].desc}
 											</p>
 											<p
-												class="mt-3.5 border-t border-slate-200/60 pt-2.5 text-xs text-slate-400 italic"
+												class="mt-3.5 border-t border-slate-200/60 pt-2.5 text-sm text-slate-400 italic"
 											>
 												{vmLayerInfo[activeVmLayer].officialRef}
 											</p>
 										</div>
 									{:else if activeContainerLayer}
 										<div in:fade={{ duration: 100 }}>
-											<span class="text-xs font-bold tracking-wider text-blue-500 uppercase"
+											<span class="font-bold tracking-wider text-blue-500 uppercase"
 												>Container Layer</span
 											>
 											<h4 class="mt-1.5 text-lg font-bold text-slate-800">
 												{containerLayerInfo[activeContainerLayer].title}
 											</h4>
-											<p class="mt-2.5 text-sm leading-relaxed text-slate-600">
+											<p class="mt-2.5">
 												{containerLayerInfo[activeContainerLayer].desc}
 											</p>
 											<p
-												class="mt-3.5 border-t border-slate-200/60 pt-2.5 text-xs text-slate-400 italic"
+												class="mt-3.5 border-t border-slate-200/60 pt-2.5 text-sm text-slate-400 italic"
 											>
 												{containerLayerInfo[activeContainerLayer].officialRef}
 											</p>
 										</div>
 									{:else}
-										<div class="text-center text-sm text-slate-500 italic">
+										<div class="text-center italic">
 											Hover over any layer of the architecture stacks to inspect its role and
 											details.
 										</div>
@@ -691,7 +792,7 @@
 								</div>
 							</div>
 
-							<div class="mt-3 text-sm text-slate-500">
+							<div class="mt-2 text-sm">
 								Notice the complete removal of the Guest OS kernel from the Container Stack.
 							</div>
 						</div>
@@ -701,21 +802,21 @@
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#FF9900]"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>Introduction</span
 								>
 							</div>
 
 							<div class="my-auto space-y-6">
-								<h2 class="text-3xl font-bold text-slate-900">
+								<h2 class="text-4xl font-bold tracking-tight text-slate-900">
 									The Four Layers of Containerization
 								</h2>
 
 								<div class="grid grid-cols-4 gap-6 pt-4">
 									<div class="space-y-3 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
 										<div class="text-2xl font-extrabold text-slate-300">01</div>
-										<h3 class="text-sm font-bold text-slate-800">Infrastructure</h3>
-										<p class="text-xs leading-relaxed text-slate-600">
+										<h3 class="font-bold text-slate-800">Infrastructure</h3>
+										<p class="">
 											The physical computer system, bare-metal server, or cloud computing virtual
 											instance (e.g. AWS EC2) representing the underlying CPU, Memory, and Disk.
 										</p>
@@ -723,8 +824,8 @@
 
 									<div class="space-y-3 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
 										<div class="text-2xl font-extrabold text-slate-300">02</div>
-										<h3 class="text-sm font-bold text-slate-800">Operating System</h3>
-										<p class="text-xs leading-relaxed text-slate-600">
+										<h3 class="font-bold text-slate-800">Operating System</h3>
+										<p class="">
 											The Host OS providing the core operational kernel. In modern cloud setups,
 											Linux distributions are standard, but Windows Server is also supported.
 										</p>
@@ -733,7 +834,7 @@
 									<div class="space-y-3 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
 										<div class="text-2xl font-extrabold text-slate-300">03</div>
 										<h3 class="font-bold text-[#2496ED]">Container Engine</h3>
-										<p class="text-xs leading-relaxed text-slate-600">
+										<p class="">
 											The container engine or container runtime (e.g. Docker, containerd) that acts
 											as the intermediary, requesting Host resources and isolating running apps.
 										</p>
@@ -741,15 +842,15 @@
 
 									<div class="space-y-3 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
 										<div class="text-2xl font-extrabold text-slate-300">04</div>
-										<h3 class="text-sm font-bold text-slate-800">App & Dependencies</h3>
-										<p class="text-xs leading-relaxed text-slate-600">
+										<h3 class="font-bold text-slate-800">App & Dependencies</h3>
+										<p class="">
 											The topmost layer containing the application code, custom binaries, and
 											dependent package assets, packaged cleanly as a read-only OCI image.
 										</p>
 									</div>
 								</div>
 							</div>
-							<div class="mt-2 text-xs text-slate-400">
+							<div class="mt-2 text-sm">
 								Source: Open Container Initiative (OCI) Layer Standards
 							</div>
 						</div>
@@ -759,28 +860,28 @@
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#FF9900]"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>Deep Dive Technology</span
 								>
 							</div>
 
 							<div class="my-auto space-y-6">
-								<h2 class="text-3xl font-bold text-slate-900">
+								<h2 class="text-4xl font-bold tracking-tight text-slate-900">
 									How Containerization Works in the Kernel
 								</h2>
-								<p class="max-w-2xl text-sm leading-relaxed text-slate-600">
+								<p class="max-w-2xl">
 									Docker and other container runtime engines do not emulate hardware. They rely
 									directly on key virtualization helper hooks built into the Linux kernel:
 								</p>
 
-								<div class="grid grid-cols-3 gap-6 pt-4 text-xs">
+								<div class="grid grid-cols-3 gap-6 pt-4">
 									<div class="space-y-3 rounded-2xl border border-slate-100 bg-slate-50 p-5">
-										<h3 class="text-sm font-bold text-slate-900">1. Namespaces (Isolation)</h3>
-										<p class="leading-relaxed text-slate-600">
+										<h3 class="font-bold text-slate-900">1. Namespaces (Isolation)</h3>
+										<p class="">
 											Isolates resources so processes cannot see other processes on the host. Key
 											namespaces:
 										</p>
-										<ul class="list-inside list-disc space-y-1 text-slate-500">
+										<ul class="list-inside list-disc space-y-1">
 											<li><code>pid</code> (Process IDs)</li>
 											<li><code>net</code> (Network interfaces)</li>
 											<li><code>mnt</code> (Mount filesystem)</li>
@@ -789,12 +890,12 @@
 									</div>
 
 									<div class="space-y-3 rounded-2xl border border-slate-100 bg-slate-50 p-5">
-										<h3 class="text-sm font-bold text-slate-900">2. Control Groups / cgroups</h3>
-										<p class="leading-relaxed text-slate-600">
+										<h3 class="font-bold text-slate-900">2. Control Groups / cgroups</h3>
+										<p class="">
 											Allows resource limiting and metering. Ensures a single container does not
 											exhaust host memory or CPU resources, preventing denial-of-service vectors.
 										</p>
-										<ul class="list-inside list-disc space-y-1 text-slate-500">
+										<ul class="list-inside list-disc space-y-1">
 											<li>Limits CPU allocation limits</li>
 											<li>Locks max allowable Memory footprint</li>
 											<li>Throttles raw Disk I/O limits</li>
@@ -802,12 +903,12 @@
 									</div>
 
 									<div class="space-y-3 rounded-2xl border border-slate-100 bg-slate-50 p-5">
-										<h3 class="text-sm font-bold text-slate-900">3. OverlayFS (Layering)</h3>
-										<p class="leading-relaxed text-slate-600">
+										<h3 class="font-bold text-slate-900">3. OverlayFS (Layering)</h3>
+										<p class="">
 											A union filesystem that overlays multiple directories. Combines read-only base
 											system layers with a thin read-write container runtime layer.
 										</p>
-										<ul class="list-inside list-disc space-y-1 text-slate-500">
+										<ul class="list-inside list-disc space-y-1">
 											<li>Instantly clone filesystems</li>
 											<li>Shared file caching in RAM</li>
 											<li>Copy-On-Write (CoW) optimizations</li>
@@ -815,7 +916,7 @@
 									</div>
 								</div>
 							</div>
-							<div class="mt-2 text-xs text-slate-400">
+							<div class="mt-2 text-sm">
 								These low-overhead kernel primitives remove the need for Hypervisors.
 							</div>
 						</div>
@@ -825,15 +926,17 @@
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#FF9900]"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>Introduction</span
 								>
 							</div>
 
 							<div class="my-auto space-y-6">
-								<h2 class="text-3xl font-bold text-slate-900">Key Benefits of Containerization</h2>
+								<h2 class="text-4xl font-bold tracking-tight text-slate-900">
+									Key Benefits of Containerization
+								</h2>
 
-								<div class="grid grid-cols-2 gap-6 pt-4 text-sm">
+								<div class="grid grid-cols-2 gap-6 pt-4">
 									<div class="flex gap-4">
 										<div
 											class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-50 font-bold text-blue-600"
@@ -842,7 +945,7 @@
 										</div>
 										<div class="space-y-1">
 											<h3 class="font-bold text-slate-800">Portability</h3>
-											<p class="text-xs leading-relaxed text-slate-600">
+											<p class="">
 												Build an application once and deploy it across public clouds, local
 												development environments, and multiple host systems without rewriting any
 												code.
@@ -858,7 +961,7 @@
 										</div>
 										<div class="space-y-1">
 											<h3 class="font-bold text-slate-800">Scalability</h3>
-											<p class="text-xs leading-relaxed text-slate-600">
+											<p class="">
 												Containers do not duplicate an operating system kernel. They launch
 												instantly (milliseconds), allowing autoscalers to handle real-time traffic
 												spikes with ease.
@@ -874,7 +977,7 @@
 										</div>
 										<div class="space-y-1">
 											<h3 class="font-bold text-slate-800">Fault Tolerance</h3>
-											<p class="text-xs leading-relaxed text-slate-600">
+											<p class="">
 												Containers run in isolated kernel user spaces. If a single microservice
 												crashes or experiences memory leaks, adjacent containers are unaffected,
 												maintaining host uptime.
@@ -890,7 +993,7 @@
 										</div>
 										<div class="space-y-1">
 											<h3 class="font-bold text-slate-800">Agility</h3>
-											<p class="text-xs leading-relaxed text-slate-600">
+											<p class="">
 												Enables rapid changes to app features without breaking local host system
 												packages. Reduces delivery friction in continuous delivery (CI/CD)
 												pipelines.
@@ -899,7 +1002,7 @@
 									</div>
 								</div>
 							</div>
-							<div class="mt-2 text-xs text-slate-400">
+							<div class="mt-2 text-sm">
 								AWS Official documentation highlights these four critical business drivers.
 							</div>
 						</div>
@@ -909,15 +1012,17 @@
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#FF9900]"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>Introduction</span
 								>
 							</div>
 
 							<div class="my-auto space-y-6">
-								<h2 class="text-3xl font-bold text-slate-900">Containerization Use Cases</h2>
+								<h2 class="text-4xl font-bold tracking-tight text-slate-900">
+									Containerization Use Cases
+								</h2>
 
-								<div class="grid grid-cols-3 gap-6 pt-4 text-xs">
+								<div class="grid grid-cols-3 gap-6 pt-4">
 									<div class="space-y-3 rounded-2xl border border-slate-100 bg-slate-50 p-6">
 										<div
 											class="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 text-blue-700"
@@ -929,8 +1034,8 @@
 												/></svg
 											>
 										</div>
-										<h3 class="text-sm font-bold text-slate-900">Cloud Migration</h3>
-										<p class="leading-relaxed text-slate-600">
+										<h3 class="font-bold text-slate-900">Cloud Migration</h3>
+										<p class="">
 											The "Lift-and-Shift" approach. Encapsulate legacy applications in
 											OCI-compliant containers, deploying them to cloud servers directly without
 											rewriting the monolithic base code.
@@ -948,8 +1053,8 @@
 												/></svg
 											>
 										</div>
-										<h3 class="text-sm font-bold text-slate-900">Microservices Architecture</h3>
-										<p class="leading-relaxed text-slate-600">
+										<h3 class="font-bold text-slate-900">Microservices Architecture</h3>
+										<p class="">
 											Deconstruct application features (billing, user database, frontends) into
 											independent services. Containers serve as isolation chambers, allowing
 											developers to scale microservices independently.
@@ -967,8 +1072,8 @@
 												/></svg
 											>
 										</div>
-										<h3 class="text-sm font-bold text-slate-900">IoT & Edge Devices</h3>
-										<p class="leading-relaxed text-slate-600">
+										<h3 class="font-bold text-slate-900">IoT & Edge Devices</h3>
+										<p class="">
 											Devices with minimal memory resources (routers, smart meters, sensors).
 											Container engines let developers push code updates securely without complex
 											firmware flashing.
@@ -976,7 +1081,7 @@
 									</div>
 								</div>
 							</div>
-							<div class="mt-2 text-xs text-slate-400">
+							<div class="mt-2 text-sm">
 								Containers standardize software delivery across all hardware classes.
 							</div>
 						</div>
@@ -986,32 +1091,39 @@
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#2496ED]"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>Docker Platform</span
 								>
 							</div>
 
 							<div class="my-auto space-y-6">
-								<h2 class="text-3xl font-bold text-slate-900">What is Docker?</h2>
+								<h2 class="text-4xl font-bold tracking-tight text-slate-900">What is Docker?</h2>
 
-								<p class="max-w-3xl text-lg leading-relaxed font-light text-slate-700">
-									Docker is an open-source platform that simplifies creating, deploying, running,
+								<p class="max-w-3xl text-lg font-light text-slate-700"></p>
+
+								<blockquote
+									class="rounded-r-lg border-l-4 border-[#FF9900] bg-slate-50 py-2 pr-4 pl-6 text-xl font-medium text-slate-700 italic"
+								>
+									"Docker is an open-source platform that simplifies creating, deploying, running,
 									and managing applications inside isolated, lightweight container runtime
-									environments.
-								</p>
+									environments."
+									<span class="mt-2 block text-right text-sm font-bold text-slate-400"
+										>— Docker Official Definition</span
+									>
+								</blockquote>
 
-								<div class="grid grid-cols-2 gap-8 pt-4 text-xs">
+								<div class="grid grid-cols-2 gap-8 pt-4">
 									<div class="space-y-2">
-										<h3 class="text-sm font-bold text-slate-800">Docker Engine Architecture</h3>
-										<p class="leading-relaxed text-slate-600">
+										<h3 class="font-bold text-slate-800">Docker Engine Architecture</h3>
+										<p class="">
 											A client-server application consisting of a persistent background daemon
 											process (<code>dockerd</code>), an API specification layer, and a command-line
 											interface CLI (<code>docker</code>) client.
 										</p>
 									</div>
 									<div class="space-y-2">
-										<h3 class="text-sm font-bold text-slate-800">Workload Lifecycle</h3>
-										<p class="leading-relaxed text-slate-600">
+										<h3 class="font-bold text-slate-800">Workload Lifecycle</h3>
+										<p class="">
 											Developers specify instructions inside a <code>Dockerfile</code>. Docker
 											builds this into a read-only <code>Image</code>, which is then deployed as a
 											runnable, isolated <code>Container</code>.
@@ -1019,7 +1131,7 @@
 									</div>
 								</div>
 							</div>
-							<div class="mt-2 text-xs text-slate-400">
+							<div class="mt-2 text-sm">
 								Source: Docker Official Documentation (docs.docker.com)
 							</div>
 						</div>
@@ -1157,24 +1269,24 @@
 								{/if}
 							</div>
 						</div>
-
-						<!-- SLIDE 10: CORE DOCKER OBJECTS -->
 					{:else if currentSlide === 10}
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#2496ED]"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>Docker Platform</span
 								>
 							</div>
 
 							<div class="my-auto space-y-6">
-								<h2 class="text-3xl font-bold text-slate-900">Core Docker Objects</h2>
+								<h2 class="text-4xl font-bold tracking-tight text-slate-900">
+									Core Docker Objects
+								</h2>
 
-								<div class="grid grid-cols-3 gap-6 pt-2 text-sm">
+								<div class="grid grid-cols-3 gap-6 pt-2">
 									<div class="space-y-2 rounded-xl border border-slate-100 bg-slate-50 p-5">
 										<h3 class="text-base font-bold text-slate-800">Images</h3>
-										<p class="leading-relaxed text-slate-600">
+										<p class="">
 											Read-only filesystem templates constructed of multiple stacked layer caches.
 											Defines base OS and files.
 										</p>
@@ -1182,7 +1294,7 @@
 
 									<div class="space-y-2 rounded-xl border border-slate-100 bg-slate-50 p-5">
 										<h3 class="text-base font-bold text-slate-800">Containers</h3>
-										<p class="leading-relaxed text-slate-600">
+										<p class="">
 											Active, runnable instances of a Docker Image. Adds a thin, writable overlay
 											layer on startup.
 										</p>
@@ -1190,7 +1302,7 @@
 
 									<div class="space-y-2 rounded-xl border border-slate-100 bg-slate-50 p-5">
 										<h3 class="text-base font-bold text-slate-800">Registries</h3>
-										<p class="leading-relaxed text-slate-600">
+										<p class="">
 											Storage hubs for tracking images. Supports pull/push distributions (e.g.
 											Docker Hub, AWS ECR).
 										</p>
@@ -1198,7 +1310,7 @@
 
 									<div class="space-y-2 rounded-xl border border-slate-100 bg-slate-50 p-5">
 										<h3 class="text-base font-bold text-slate-800">Volumes</h3>
-										<p class="leading-relaxed text-slate-600">
+										<p class="">
 											Persistent directory mounts mapped from host filesystem directly to runtimes,
 											bypasses container layer.
 										</p>
@@ -1208,14 +1320,14 @@
 										class="col-span-1 space-y-2 rounded-xl border border-slate-100 bg-slate-50 p-5 lg:col-span-2"
 									>
 										<h3 class="text-base font-bold text-slate-800">Networks</h3>
-										<p class="leading-relaxed text-slate-600">
+										<p class="">
 											Virtual networking overlays that bind and isolate container interface
 											communications automatically.
 										</p>
 									</div>
 								</div>
 							</div>
-							<div class="mt-2 text-xs text-slate-400">
+							<div class="mt-2 text-sm">
 								Objects are created and manipulated via the Docker REST API interface.
 							</div>
 						</div>
@@ -1225,19 +1337,21 @@
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#2496ED]"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>Practical Lab</span
 								>
 							</div>
 
 							<div class="my-auto space-y-6">
-								<h2 class="text-3xl font-bold text-slate-900">Installing & Configuring Docker</h2>
+								<h2 class="text-4xl font-bold tracking-tight text-slate-900">
+									Installing & Configuring Docker
+								</h2>
 
-								<div class="grid grid-cols-2 gap-8 pt-2 text-xs">
+								<div class="grid grid-cols-2 gap-8 pt-2">
 									<div class="space-y-4">
 										<div>
 											<h3 class="mb-1 font-bold text-slate-800">1. Developer Desktop Install</h3>
-											<p class="leading-relaxed text-slate-600">
+											<p class="">
 												Install <strong>Docker Desktop</strong> (macOS, Windows, Linux UI). It
 												automatically packages a local virtualization layer, <code>dockerd</code> engine,
 												compose CLI, and a single-node Kubernetes minicluster.
@@ -1247,14 +1361,14 @@
 											<h3 class="mb-1 font-bold text-slate-800">
 												2. Production Server Install (Linux Script)
 											</h3>
-											<p class="leading-relaxed text-slate-600">
+											<p class="">
 												Automated convenience script install for headless Linux environments:
 											</p>
 											<div
 												class="relative mt-2 rounded-lg bg-slate-900 p-3 font-mono text-slate-100"
 											>
 												<button
-													class="absolute top-2 right-2 text-slate-400 hover:text-white"
+													class="absolute top-2 right-2 text-sm text-slate-400 hover:text-white"
 													onclick={() =>
 														copyCode(
 															'curl -fsSL https://get.docker.com -o get-docker.sh\nsudo sh get-docker.sh'
@@ -1271,7 +1385,7 @@
 											<h3 class="mb-1 font-bold text-slate-800">
 												3. Post-Installation Linux Permissions
 											</h3>
-											<p class="leading-relaxed text-slate-600">
+											<p class="">
 												Add your system user to the <code>docker</code> security group to run
 												commands without needing <code>sudo</code> privileges:
 											</p>
@@ -1279,7 +1393,7 @@
 												class="relative mt-2 rounded-lg bg-slate-900 p-3 font-mono text-slate-100"
 											>
 												<button
-													class="absolute top-2 right-2 text-slate-400 hover:text-white"
+													class="absolute top-2 right-2 text-sm text-slate-400 hover:text-white"
 													onclick={() => copyCode('sudo usermod -aG docker $USER\nnewgrp docker')}
 													>Copy</button
 												>
@@ -1289,14 +1403,12 @@
 										</div>
 										<div>
 											<h3 class="mb-1 font-bold text-slate-800">4. Verifying Engine Status</h3>
-											<p class="leading-relaxed text-slate-600">
-												Check configuration details and client connectivity:
-											</p>
+											<p class="">Check configuration details and client connectivity:</p>
 											<div
 												class="relative mt-2 rounded-lg bg-slate-900 p-3 font-mono text-slate-100"
 											>
 												<button
-													class="absolute top-2 right-2 text-slate-400 hover:text-white"
+													class="absolute top-2 right-2 text-sm text-slate-400 hover:text-white"
 													onclick={() => copyCode('docker version\ndocker info')}>Copy</button
 												>
 												docker version<br />
@@ -1306,7 +1418,7 @@
 									</div>
 								</div>
 							</div>
-							<div class="mt-2 text-xs text-slate-400">
+							<div class="mt-2 text-sm">
 								Security Note: Members of the 'docker' group have root-equivalent access to the host
 								system.
 							</div>
@@ -1317,15 +1429,17 @@
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#2496ED]"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>Interactive Lifecycle Flow</span
 								>
 							</div>
 
 							<div class="my-auto space-y-4">
-								<h2 class="text-3xl font-bold text-slate-900">Dockerfile → Image → Container</h2>
+								<h2 class="text-4xl font-bold tracking-tight text-slate-900">
+									Dockerfile → Image → Container
+								</h2>
 
-								<div class="flex items-stretch justify-between gap-4 pt-2 text-xs">
+								<div class="flex items-stretch justify-between gap-4 pt-2">
 									<!-- Column 1: Source (Dockerfile) -->
 									<div
 										class="flex w-[30%] flex-col justify-between rounded-2xl border p-4 transition-all {lifecycleStep ===
@@ -1334,11 +1448,11 @@
 											: 'border-slate-200 bg-white shadow-sm'}"
 									>
 										<div class="space-y-1">
-											<span class=" font-bold text-slate-400 uppercase">Step 1: Source</span>
+											<span class="text-sm font-bold text-slate-400 uppercase">Step 1: Source</span>
 											<h3 class="text-base font-bold text-slate-800">Dockerfile</h3>
 										</div>
 										<pre
-											class="mt-3 rounded-xl bg-slate-900 p-4 font-mono leading-relaxed text-slate-300 shadow-inner select-text">
+											class="mt-3 rounded-xl bg-slate-900 p-4 font-mono text-slate-300 shadow-inner select-text">
 <span class="font-bold text-purple-400">FROM</span> alpine:3.18
 <span class="font-bold text-purple-400">RUN</span> apk add --no-cache nodejs
 <span class="font-bold text-purple-400">WORKDIR</span> /app
@@ -1373,20 +1487,22 @@
 											: 'border-slate-200 bg-white shadow-sm'}"
 									>
 										<div class="space-y-1">
-											<span class=" font-bold text-slate-400 uppercase">Step 2: Template</span>
+											<span class="text-sm font-bold text-slate-400 uppercase"
+												>Step 2: Template</span
+											>
 											<h3 class="text-base font-bold text-slate-800">Docker Image</h3>
 										</div>
-										<div class="flex flex-col gap-1 py-4 font-mono text-xs text-slate-200">
-											<div class="relative rounded-lg bg-slate-700 p-3 text-center">
+										<div class="flex flex-col gap-1 py-4 font-mono text-slate-200">
+											<div class="relative rounded-xl bg-slate-700 p-3 text-center">
 												L5: node app.js (CMD)
 											</div>
-											<div class="relative rounded-lg bg-slate-700 p-3 text-center">
+											<div class="relative rounded-xl bg-slate-700 p-3 text-center">
 												L4: source files (COPY)
 											</div>
-											<div class="relative rounded-lg bg-slate-700 p-3 text-center">
+											<div class="relative rounded-xl bg-slate-700 p-3 text-center">
 												L3: Packages (RUN)
 											</div>
-											<div class="relative rounded-lg bg-slate-700 p-3 text-center">
+											<div class="relative rounded-xl bg-slate-700 p-3 text-center">
 												L2: alpine:3.18 (FROM)
 											</div>
 										</div>
@@ -1418,53 +1534,54 @@
 											: 'border-slate-200 bg-white shadow-sm'}"
 									>
 										<div class="space-y-1">
-											<span class=" font-bold text-slate-400 uppercase">Step 3: Process</span>
+											<span class="text-sm font-bold text-slate-400 uppercase">Step 3: Process</span
+											>
 											<h3 class="text-base font-bold text-slate-800">Running Container</h3>
 										</div>
 										<div
-											class="flex flex-col gap-1 py-2 text-center font-mono text-xs font-bold text-white"
+											class="flex flex-col gap-1 py-2 text-center font-mono font-bold text-white"
 										>
 											<!-- Container Writable Layer -->
 											<div class="relative rounded-lg bg-emerald-500 p-3">Writable Layer (R/W)</div>
 											<!-- Base Image Stack -->
-											<div class="relative rounded-lg bg-slate-800 p-3">L5: node app.js</div>
-											<div class="relative rounded-lg bg-slate-800 p-3">L4: source files</div>
-											<div class="relative rounded-lg bg-slate-800 p-3">L3: Packages</div>
-											<div class="relative rounded-lg bg-slate-800 p-3">L2: alpine:3.18</div>
+											<div class="relative rounded-xl bg-slate-800 p-3">L5: node app.js</div>
+											<div class="relative rounded-xl bg-slate-800 p-3">L4: source files</div>
+											<div class="relative rounded-xl bg-slate-800 p-3">L3: Packages</div>
+											<div class="relative rounded-xl bg-slate-800 p-3">L2: alpine:3.18</div>
 										</div>
 									</div>
 								</div>
 							</div>
 
-							<div class="flex items-center justify-between text-xs text-slate-400">
+							<div class="flex items-center justify-between text-sm text-slate-400">
 								<span
 									>Animation loops through: Definition (Dockerfile) → Compilation (Image Layers) →
 									Execution (Container instance)</span
 								>
 								<div class="flex gap-2">
 									<button
-										class="rounded border border-slate-200 px-2 py-0.5 text-slate-600 hover:bg-slate-50"
+										class="rounded border border-slate-200 px-2 py-0.5 hover:bg-slate-50"
 										onclick={() => {
 											lifecycleStep = 'dockerfile';
 											startLifecycleLoop();
 										}}>Auto Loop</button
 									>
 									<button
-										class="rounded border border-slate-200 px-2 py-0.5 text-slate-600 hover:bg-slate-50"
+										class="rounded border border-slate-200 px-2 py-0.5 hover:bg-slate-50"
 										onclick={() => {
 											if (lifecycleInterval) clearInterval(lifecycleInterval);
 											lifecycleStep = 'dockerfile';
 										}}>Step 1</button
 									>
 									<button
-										class="rounded border border-slate-200 px-2 py-0.5 text-slate-600 hover:bg-slate-50"
+										class="rounded border border-slate-200 px-2 py-0.5 hover:bg-slate-50"
 										onclick={() => {
 											if (lifecycleInterval) clearInterval(lifecycleInterval);
 											lifecycleStep = 'image';
 										}}>Step 2</button
 									>
 									<button
-										class="rounded border border-slate-200 px-2 py-0.5 text-slate-600 hover:bg-slate-50"
+										class="rounded border border-slate-200 px-2 py-0.5 hover:bg-slate-50"
 										onclick={() => {
 											if (lifecycleInterval) clearInterval(lifecycleInterval);
 											lifecycleStep = 'container';
@@ -1479,19 +1596,21 @@
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#2496ED]"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>Docker Basics</span
 								>
 							</div>
 
 							<div class="my-auto space-y-6">
-								<h2 class="text-3xl font-bold text-slate-900">Anatomy of a Dockerfile</h2>
+								<h2 class="text-4xl font-bold tracking-tight text-slate-900">
+									Anatomy of a Dockerfile
+								</h2>
 
-								<div class="grid grid-cols-2 gap-8 pt-2 text-xs">
+								<div class="grid grid-cols-2 gap-8 pt-2">
 									<div class="space-y-4">
 										<div>
 											<h3 class="mb-1 font-bold text-slate-800">FROM (Set Base Image)</h3>
-											<p class="leading-relaxed text-slate-600">
+											<p class="">
 												Specifies the starting container image. Best practice is to use specific tag
 												references (e.g. <code>python:3.9-slim</code>) instead of mutable ones like
 												<code>latest</code>.
@@ -1499,14 +1618,14 @@
 										</div>
 										<div>
 											<h3 class="mb-1 font-bold text-slate-800">WORKDIR (Set Working Directory)</h3>
-											<p class="leading-relaxed text-slate-600">
+											<p class="">
 												Sets the path inside the container filesystem for all subsequent commands
 												(RUN, CMD, COPY). Creates the directory if it does not exist.
 											</p>
 										</div>
 										<div>
 											<h3 class="mb-1 font-bold text-slate-800">COPY (Mount Files)</h3>
-											<p class="leading-relaxed text-slate-600">
+											<p class="">
 												Copies files or directories from the local build host system into the
 												container's relative virtual directories.
 											</p>
@@ -1516,14 +1635,14 @@
 									<div class="space-y-4">
 										<div>
 											<h3 class="mb-1 font-bold text-slate-800">RUN (Build execution steps)</h3>
-											<p class="leading-relaxed text-slate-600">
+											<p class="">
 												Runs commands inside the container during build phase. Each execution
 												creates a new cached commit layer (e.g. <code>RUN npm install</code>).
 											</p>
 										</div>
 										<div>
 											<h3 class="mb-1 font-bold text-slate-800">EXPOSE (Port Documenting)</h3>
-											<p class="leading-relaxed text-slate-600">
+											<p class="">
 												A metadata directive documenting what port the application server intends to
 												bind to. Does not map the port automatically (requires host mapping flags).
 											</p>
@@ -1532,7 +1651,7 @@
 											<h3 class="mb-1 font-bold text-slate-800">
 												CMD vs. ENTRYPOINT (Execution Command)
 											</h3>
-											<p class="leading-relaxed text-slate-600">
+											<p class="">
 												<code>ENTRYPOINT</code> defines the default executable binary, while
 												<code>CMD</code> lists default arguments which can be overridden by users at startup
 												CLI.
@@ -1541,7 +1660,7 @@
 									</div>
 								</div>
 							</div>
-							<div class="mt-2 text-xs text-slate-400">
+							<div class="mt-2 text-sm">
 								Every Dockerfile instruction results in an OCI-compliant cached image layer.
 							</div>
 						</div>
@@ -1551,7 +1670,7 @@
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#2496ED]"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>Dockerfile Deep-Dive</span
 								>
 							</div>
@@ -1559,10 +1678,10 @@
 							<div class="my-auto grid grid-cols-2 items-stretch gap-8">
 								<!-- Code View -->
 								<div
-									class="flex flex-col justify-between rounded-2xl bg-slate-900 p-6 text-xs text-slate-200"
+									class="flex flex-col justify-between rounded-2xl bg-slate-900 p-6 text-slate-200"
 								>
 									<div
-										class="mb-3 flex items-center justify-between border-b border-slate-800 pb-3 font-mono text-slate-400"
+										class="mb-3 flex items-center justify-between border-b border-slate-800 pb-3 font-mono text-sm text-slate-400"
 									>
 										<span>Dockerfile (Python Flask Application)</span>
 										<button
@@ -1663,12 +1782,12 @@
 
 								<!-- Line Explanations -->
 								<div
-									class="flex flex-col justify-center space-y-4 rounded-2xl border border-slate-100 bg-slate-50 p-6 text-xs"
+									class="flex flex-col justify-center space-y-4 rounded-2xl border border-slate-100 bg-slate-50 p-6"
 								>
 									{#if activeFlag === 'from'}
 										<div in:fade={{ duration: 100 }} class="space-y-2">
 											<h4 class="font-bold text-slate-800">FROM python:3.9-slim</h4>
-											<p class="leading-relaxed text-slate-600">
+											<p class="">
 												Sets the official Debian-based, Python-minimized runtime template as base.
 												Reduces the final container footprint by excluding bulk utilities.
 											</p>
@@ -1676,7 +1795,7 @@
 									{:else if activeFlag === 'workdir'}
 										<div in:fade={{ duration: 100 }} class="space-y-2">
 											<h4 class="font-bold text-slate-800">WORKDIR /app</h4>
-											<p class="leading-relaxed text-slate-600">
+											<p class="">
 												Defines the working environment root directory. All subsequent copy
 												operations and execution run configurations execute inside <code>/app</code> on
 												the virtual runtime storage.
@@ -1687,7 +1806,7 @@
 											<h4 class="font-bold text-slate-800">
 												COPY requirements.txt requirements.txt
 											</h4>
-											<p class="leading-relaxed text-slate-600">
+											<p class="">
 												Copies dependency files before importing source files. By keeping dependency
 												installs in a distinct layer, Docker avoids re-running expensive package
 												downloads when app code is edited.
@@ -1696,7 +1815,7 @@
 									{:else if activeFlag === 'run'}
 										<div in:fade={{ duration: 100 }} class="space-y-2">
 											<h4 class="font-bold text-slate-800">RUN pip install --no-cache-dir ...</h4>
-											<p class="leading-relaxed text-slate-600">
+											<p class="">
 												Installs required packages into the image. The <code>--no-cache-dir</code> argument
 												stops pip from saving download packages inside container, keeping the final container
 												image lightweight.
@@ -1705,7 +1824,7 @@
 									{:else if activeFlag === 'copy2'}
 										<div in:fade={{ duration: 100 }} class="space-y-2">
 											<h4 class="font-bold text-slate-800">COPY . .</h4>
-											<p class="leading-relaxed text-slate-600">
+											<p class="">
 												Copies all local directories and code files into the container. This is run
 												after dependency installation to maximize layer caching efficiency.
 											</p>
@@ -1713,7 +1832,7 @@
 									{:else if activeFlag === 'env'}
 										<div in:fade={{ duration: 100 }} class="space-y-2">
 											<h4 class="font-bold text-slate-800">ENV FLASK_APP=app.py</h4>
-											<p class="leading-relaxed text-slate-600">
+											<p class="">
 												Declares environment variables that persist inside the container runtime
 												environment, allowing the startup process to discover the Flask entry
 												script.
@@ -1722,7 +1841,7 @@
 									{:else if activeFlag === 'expose'}
 										<div in:fade={{ duration: 100 }} class="space-y-2">
 											<h4 class="font-bold text-slate-800">EXPOSE 5000</h4>
-											<p class="leading-relaxed text-slate-600">
+											<p class="">
 												Documents target execution port (5000). Crucial metadata for operations and
 												kubernetes node routing scripts.
 											</p>
@@ -1732,7 +1851,7 @@
 											<h4 class="font-bold text-slate-800">
 												CMD ["flask", "run", "--host=0.0.0.0"]
 											</h4>
-											<p class="leading-relaxed text-slate-600">
+											<p class="">
 												Default container execution process. Overriding the host parameter to <code
 													>0.0.0.0</code
 												> binds the server to all network interfaces, exposing the app outside the container's
@@ -1740,14 +1859,14 @@
 											</p>
 										</div>
 									{:else}
-										<div class="text-center text-slate-400 italic">
+										<div class="text-center text-sm text-slate-400 italic">
 											Hover over any line in the Dockerfile on the left to see its purpose and
 											caching details.
 										</div>
 									{/if}
 								</div>
 							</div>
-							<div class="mt-2 text-xs text-slate-400">
+							<div class="mt-2 text-sm">
 								Always separate dependencies (RUN) from source code updates (COPY) to leverage Layer
 								Caching.
 							</div>
@@ -1758,27 +1877,27 @@
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#2496ED]"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>Docker CLI</span
 								>
 							</div>
 
 							<div class="my-auto space-y-6">
-								<h2 class="text-3xl font-bold text-slate-900">
+								<h2 class="text-4xl font-bold tracking-tight text-slate-900">
 									Running Containers: <code>docker run</code>
 								</h2>
 
 								<div
-									class="relative flex items-center justify-between rounded-2xl bg-slate-900 p-5 font-mono text-xs text-slate-200"
+									class="relative flex items-center justify-between rounded-2xl bg-slate-900 p-5 font-mono text-slate-200"
 								>
 									<button
-										class="absolute top-3 right-4 text-slate-400 hover:text-white"
+										class="absolute top-3 right-4 text-sm text-slate-400 hover:text-white"
 										onclick={() =>
 											copyCode(
 												'docker run -d -p 8080:80 -v web_data:/usr/share/nginx/html --name webserver nginx:alpine'
 											)}>Copy</button
 									>
-									<span class="leading-relaxed">
+									<span class="">
 										<span class="text-blue-400">docker run</span>
 										<!-- svelte-ignore a11y_mouse_events_have_key_events -->
 										<span
@@ -1812,18 +1931,18 @@
 											onmouseover={() => (activeFlag = 'name')}
 											onfocus={() => (activeFlag = 'name')}>--name webserver</span
 										>
-										<span class="text-slate-400">nginx:alpine</span>
+										<span class="text-sm text-slate-400">nginx:alpine</span>
 									</span>
 								</div>
 
 								<!-- Interactive details zone -->
 								<div
-									class="flex h-32 flex-col justify-center rounded-2xl border border-slate-100 bg-slate-50 p-5 text-xs"
+									class="flex h-32 flex-col justify-center rounded-2xl border border-slate-100 bg-slate-50 p-5"
 								>
 									{#if activeFlag === 'd'}
 										<div in:fade={{ duration: 100 }} class="space-y-1.5">
 											<h4 class="font-bold text-slate-800">Detached Mode (-d)</h4>
-											<p class="leading-relaxed text-slate-600">
+											<p class="">
 												Runs the container process asynchronously in the background. The terminal
 												control remains with the host user, and the container ID is returned.
 											</p>
@@ -1831,7 +1950,7 @@
 									{:else if activeFlag === 'p'}
 										<div in:fade={{ duration: 100 }} class="space-y-1.5">
 											<h4 class="font-bold text-slate-800">Port Mapping (-p host:container)</h4>
-											<p class="leading-relaxed text-slate-600">
+											<p class="">
 												Binds host system interface port <code>8080</code> directly to container
 												internal listening port <code>80</code>, allowing external user traffic to
 												reach the web server.
@@ -1842,7 +1961,7 @@
 											<h4 class="font-bold text-slate-800">
 												Volume Mount (-v host_path:container_path)
 											</h4>
-											<p class="leading-relaxed text-slate-600">
+											<p class="">
 												Mounts a named storage volume (<code>web_data</code>) to container
 												directory. Any data written persists even after the container instance is
 												deleted.
@@ -1851,21 +1970,21 @@
 									{:else if activeFlag === 'name'}
 										<div in:fade={{ duration: 100 }} class="space-y-1.5">
 											<h4 class="font-bold text-slate-800">Container Naming (--name)</h4>
-											<p class="leading-relaxed text-slate-600">
+											<p class="">
 												Assigns a human-readable identifier (<code>webserver</code>) to the
 												instance, replacing random hashes for reference in start, stop, and logs
 												operations.
 											</p>
 										</div>
 									{:else}
-										<div class="text-center text-slate-400 italic">
+										<div class="text-center text-sm text-slate-400 italic">
 											Hover over the command flags in the black block above to see a detailed
 											explanation of each parameter.
 										</div>
 									{/if}
 								</div>
 							</div>
-							<div class="mt-2 text-xs text-slate-400">
+							<div class="mt-2 text-sm">
 								Example runs a persistent background Nginx server with external routing.
 							</div>
 						</div>
@@ -1875,21 +1994,23 @@
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#2496ED]"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>Docker CLI</span
 								>
 							</div>
 
 							<div class="my-auto space-y-4">
-								<h2 class="text-3xl font-bold text-slate-900">Managing Containers</h2>
+								<h2 class="text-4xl font-bold tracking-tight text-slate-900">
+									Managing Containers
+								</h2>
 
-								<div class="grid grid-cols-2 gap-4 pt-2 text-xs">
+								<div class="grid grid-cols-2 gap-4 pt-2">
 									<div class="space-y-2 rounded-xl border border-slate-100 bg-slate-50 p-4">
 										<div class="flex items-center justify-between">
 											<span class="font-mono font-bold text-blue-600">docker ps</span>
-											<span class="font-mono text-slate-400">List status</span>
+											<span class="font-mono text-sm text-slate-400">List status</span>
 										</div>
-										<p class="leading-relaxed text-slate-600">
+										<p class="">
 											Lists active running containers. Add the <code>-a</code> flag (<code
 												>docker ps -a</code
 											>) to display all container instances registered on the engine, including
@@ -1900,9 +2021,9 @@
 									<div class="space-y-2 rounded-xl border border-slate-100 bg-slate-50 p-4">
 										<div class="flex items-center justify-between">
 											<span class="font-mono font-bold text-blue-600">docker stop & start</span>
-											<span class="font-mono text-slate-400">Power cycle</span>
+											<span class="font-mono text-sm text-slate-400">Power cycle</span>
 										</div>
-										<p class="leading-relaxed text-slate-600">
+										<p class="">
 											<code>stop</code> sends a <code>SIGTERM</code> signal to the main running
 											process, gracefully stopping execution before terminating. <code>start</code> boots
 											a stopped container.
@@ -1912,9 +2033,9 @@
 									<div class="space-y-2 rounded-xl border border-slate-100 bg-slate-50 p-4">
 										<div class="flex items-center justify-between">
 											<span class="font-mono font-bold text-blue-600">docker logs</span>
-											<span class="font-mono text-slate-400">Debugging</span>
+											<span class="font-mono text-sm text-slate-400">Debugging</span>
 										</div>
-										<p class="leading-relaxed text-slate-600">
+										<p class="">
 											Fetches execution logs from STDOUT/STDERR. Add the <code>-f</code> flag (<code
 												>docker logs -f app</code
 											>) to stream logs live to your terminal screen.
@@ -1924,9 +2045,9 @@
 									<div class="space-y-2 rounded-xl border border-slate-100 bg-slate-50 p-4">
 										<div class="flex items-center justify-between">
 											<span class="font-mono font-bold text-blue-600">docker exec</span>
-											<span class="font-mono text-slate-400">Access shell</span>
+											<span class="font-mono text-sm text-slate-400">Access shell</span>
 										</div>
-										<p class="leading-relaxed text-slate-600">
+										<p class="">
 											Runs a new process inside an active container. Executing <code
 												>docker exec -it app bash</code
 											> spawns an interactive bash terminal inside the running container.
@@ -1934,7 +2055,7 @@
 									</div>
 								</div>
 							</div>
-							<div class="mt-2 text-xs text-slate-400">
+							<div class="mt-2 text-sm">
 								CLI controls interface with dockerd daemon over local UNIX sockets.
 							</div>
 						</div>
@@ -1944,23 +2065,23 @@
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#2496ED]"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>Docker CLI</span
 								>
 							</div>
 
 							<div class="my-auto space-y-4">
-								<h2 class="text-3xl font-bold text-slate-900">Managing Images</h2>
+								<h2 class="text-4xl font-bold tracking-tight text-slate-900">Managing Images</h2>
 
-								<div class="grid grid-cols-2 gap-4 pt-2 text-xs">
+								<div class="grid grid-cols-2 gap-4 pt-2">
 									<div class="space-y-2 rounded-xl border border-slate-100 bg-slate-50 p-4">
 										<div class="flex items-center justify-between">
 											<span class="font-mono font-bold text-blue-600"
 												>docker build -t name:tag .</span
 											>
-											<span class="font-mono font-bold text-slate-400">Build image</span>
+											<span class="font-mono text-sm font-bold text-slate-400">Build image</span>
 										</div>
-										<p class="leading-relaxed text-slate-600">
+										<p class="">
 											Compiles a Dockerfile. <code>-t</code> applies name tags. The final
 											<code>.</code> points to the local directory context containing source code.
 										</p>
@@ -1969,9 +2090,9 @@
 									<div class="space-y-2 rounded-xl border border-slate-100 bg-slate-50 p-4">
 										<div class="flex items-center justify-between">
 											<span class="font-mono font-bold text-blue-600">docker pull & push</span>
-											<span class="font-mono font-bold text-slate-400">Transfer</span>
+											<span class="font-mono text-sm font-bold text-slate-400">Transfer</span>
 										</div>
-										<p class="leading-relaxed text-slate-600">
+										<p class="">
 											<code>pull</code> downloads images from default registry. <code>push</code> uploads
 											tagged local images to registry (requires authentication).
 										</p>
@@ -1980,9 +2101,9 @@
 									<div class="space-y-2 rounded-xl border border-slate-100 bg-slate-50 p-4">
 										<div class="flex items-center justify-between">
 											<span class="font-mono font-bold text-blue-600">docker images</span>
-											<span class="font-mono text-slate-400">List cache</span>
+											<span class="font-mono text-sm text-slate-400">List cache</span>
 										</div>
-										<p class="leading-relaxed text-slate-600">
+										<p class="">
 											Lists all compiled or pulled images stored locally on your machine, including
 											image ID, tags, creation age, and disk size.
 										</p>
@@ -1991,16 +2112,16 @@
 									<div class="space-y-2 rounded-xl border border-slate-100 bg-slate-50 p-4">
 										<div class="flex items-center justify-between">
 											<span class="font-mono font-bold text-blue-600">docker rmi</span>
-											<span class="font-mono text-slate-400">Remove image</span>
+											<span class="font-mono text-sm text-slate-400">Remove image</span>
 										</div>
-										<p class="leading-relaxed text-slate-600">
+										<p class="">
 											Deletes local cached images. You cannot delete an image if it is currently
 											referenced by running or stopped containers.
 										</p>
 									</div>
 								</div>
 							</div>
-							<div class="mt-2 text-xs text-slate-400">
+							<div class="mt-2 text-sm">
 								Build once, ship anywhere. Image sharing relies on registries.
 							</div>
 						</div>
@@ -2010,22 +2131,24 @@
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#2496ED]"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>Docker CLI</span
 								>
 							</div>
 
 							<div class="my-auto space-y-4">
-								<h2 class="text-3xl font-bold text-slate-900">Volumes & Networking Commands</h2>
+								<h2 class="text-4xl font-bold tracking-tight text-slate-900">
+									Volumes & Networking Commands
+								</h2>
 
-								<div class="grid grid-cols-2 gap-4 pt-2 text-xs">
+								<div class="grid grid-cols-2 gap-4 pt-2">
 									<div class="space-y-2 rounded-xl border border-slate-100 bg-slate-50 p-4">
 										<h3 class="font-mono font-bold text-slate-800">Persistent Volumes</h3>
-										<p class="leading-relaxed text-slate-600">
+										<p class="">
 											Volumes store files outside the container's UnionFS filesystem layer, making
 											data persistent and accessible by other containers.
 										</p>
-										<div class="space-y-0.5 rounded bg-slate-900 p-2 font-mono text-slate-300">
+										<div class="space-y-0.5 rounded-xl bg-slate-900 p-2 font-mono text-slate-300">
 											<div>docker volume create app_data</div>
 											<div>docker volume ls</div>
 											<div>docker volume inspect app_data</div>
@@ -2034,12 +2157,12 @@
 
 									<div class="space-y-2 rounded-xl border border-slate-100 bg-slate-50 p-4">
 										<h3 class="font-mono font-bold text-slate-800">Container Networks</h3>
-										<p class="leading-relaxed text-slate-600">
+										<p class="">
 											Docker creates isolated virtual networks on the host. Containers connected to
 											the same network can discover and talk to each other using their container
 											names as DNS.
 										</p>
-										<div class="space-y-0.5 rounded bg-slate-900 p-2 font-mono text-slate-300">
+										<div class="space-y-0.5 rounded-xl bg-slate-900 p-2 font-mono text-slate-300">
 											<div>docker network create app_net</div>
 											<div>docker network ls</div>
 											<div>docker network connect app_net my-app</div>
@@ -2047,7 +2170,7 @@
 									</div>
 								</div>
 							</div>
-							<div class="mt-2 text-xs text-slate-400">
+							<div class="mt-2 text-sm">
 								By default, Docker uses the 'bridge' driver for local container networks.
 							</div>
 						</div>
@@ -2057,62 +2180,60 @@
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#2496ED]"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>Practical Lab</span
 								>
 							</div>
 
 							<div class="my-auto space-y-6">
-								<h2 class="text-3xl font-bold text-slate-900">
+								<h2 class="text-4xl font-bold tracking-tight text-slate-900">
 									Building and Running: Practical Flask App
 								</h2>
-								<p class="max-w-3xl text-sm leading-relaxed text-slate-600">
+								<p class="max-w-3xl">
 									Now we will run the Flask app from Slide 14. First, save your files: <code
 										>app.py</code
 									>, <code>requirements.txt</code>, and the <code>Dockerfile</code> in the same directory.
 								</p>
 
-								<div class="grid grid-cols-2 gap-6 text-xs">
+								<div class="grid grid-cols-2 gap-6">
 									<div class="space-y-3 rounded-2xl border border-slate-100 bg-slate-50 p-5">
 										<h3 class="font-bold text-slate-800">1. Build the Docker Image</h3>
-										<p class="leading-relaxed text-slate-600">
+										<p class="">
 											Run the build command to read the Dockerfile instructions and compile the
 											layers:
 										</p>
-										<div class="relative rounded-lg bg-slate-900 p-3 font-mono text-slate-100">
+										<div class="relative rounded-xl bg-slate-900 p-3 font-mono text-slate-100">
 											<button
-												class="absolute top-2 right-2 text-slate-400 hover:text-white"
+												class="absolute top-2 right-2 text-sm text-slate-400 hover:text-white"
 												onclick={() => copyCode('docker build -t flask-app:v1 .')}>Copy</button
 											>
 											docker build -t flask-app:v1 .
 										</div>
-										<p class=" leading-relaxed text-slate-400">
+										<p class="text-sm text-slate-400">
 											The <code>-t</code> flag defines the name and tag. The <code>.</code> sets the context.
 										</p>
 									</div>
 
 									<div class="space-y-3 rounded-2xl border border-slate-100 bg-slate-50 p-5">
 										<h3 class="font-bold text-slate-800">2. Run the Container</h3>
-										<p class="leading-relaxed text-slate-600">
-											Start the container in detached mode, exposing port 5000:
-										</p>
-										<div class="relative rounded-lg bg-slate-900 p-3 font-mono text-slate-100">
+										<p class="">Start the container in detached mode, exposing port 5000:</p>
+										<div class="relative rounded-xl bg-slate-900 p-3 font-mono text-slate-100">
 											<button
-												class="absolute top-2 right-2 text-slate-400 hover:text-white"
+												class="absolute top-2 right-2 text-sm text-slate-400 hover:text-white"
 												onclick={() =>
 													copyCode('docker run -d -p 5000:5000 --name webapp flask-app:v1')}
 												>Copy</button
 											>
 											docker run -d -p 5000:5000 --name webapp flask-app:v1
 										</div>
-										<p class=" leading-relaxed text-slate-400">
+										<p class="text-sm text-slate-400">
 											Visit <code>http://localhost:5000</code> in your browser to verify the application
 											is running.
 										</p>
 									</div>
 								</div>
 							</div>
-							<div class="mt-2 text-xs text-slate-400">
+							<div class="mt-2 text-sm">
 								Inspect resource usage of the running app using 'docker stats'.
 							</div>
 						</div>
@@ -2122,51 +2243,53 @@
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#2496ED]"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>Docker Compose</span
 								>
 							</div>
 
 							<div class="my-auto space-y-6">
-								<h2 class="text-3xl font-bold text-slate-900">What is Docker Compose?</h2>
+								<h2 class="text-4xl font-bold tracking-tight text-slate-900">
+									What is Docker Compose?
+								</h2>
 
 								<blockquote
-									class="rounded-r-lg border-l-4 border-blue-500 bg-slate-50 py-2 pr-4 pl-6 text-xl leading-relaxed font-medium text-slate-700 italic"
+									class="rounded-r-lg border-l-4 border-blue-500 bg-slate-50 py-2 pr-4 pl-6 text-xl font-medium text-slate-700 italic"
 								>
 									"Compose is a tool for defining and running multi-container Docker applications.
 									With Compose, you use a YAML file to configure your application's services."
-									<span class="mt-2 block text-right text-xs font-bold text-slate-400"
+									<span class="mt-2 block text-right text-sm font-bold text-slate-400"
 										>— Docker Official Definition</span
 									>
 								</blockquote>
 
-								<div class="grid grid-cols-3 gap-6 pt-4 text-xs">
+								<div class="grid grid-cols-3 gap-6 pt-4">
 									<div class="space-y-2 rounded-2xl border border-slate-100 bg-slate-50 p-5">
-										<h3 class="text-sm font-bold text-slate-800">Declarative YAML Stack</h3>
-										<p class="leading-relaxed text-slate-600">
+										<h3 class="font-bold text-slate-800">Declarative YAML Stack</h3>
+										<p class="">
 											Define all your services (database, APIs, cache, frontend), networks, and
 											volumes in a single <code>docker-compose.yml</code> file.
 										</p>
 									</div>
 
 									<div class="space-y-2 rounded-2xl border border-slate-100 bg-slate-50 p-5">
-										<h3 class="text-sm font-bold text-slate-800">Single Command Setup</h3>
-										<p class="leading-relaxed text-slate-600">
+										<h3 class="font-bold text-slate-800">Single Command Setup</h3>
+										<p class="">
 											Instead of manually writing long terminal scripts to link containers, run a
 											single command (<code>docker compose up</code>) to start the whole stack.
 										</p>
 									</div>
 
 									<div class="space-y-2 rounded-2xl border border-slate-100 bg-slate-50 p-5">
-										<h3 class="text-sm font-bold text-slate-800">Local DNS Discovery</h3>
-										<p class="leading-relaxed text-slate-600">
+										<h3 class="font-bold text-slate-800">Local DNS Discovery</h3>
+										<p class="">
 											Compose automatically configures a default network. Services can discover and
 											talk to each other using their service names as hostnames.
 										</p>
 									</div>
 								</div>
 							</div>
-							<div class="mt-2 text-xs text-slate-400">
+							<div class="mt-2 text-sm">
 								Standardizes environments for development, testing, and CI/CD pipelines.
 							</div>
 						</div>
@@ -2176,7 +2299,7 @@
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#2496ED]"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>Docker Compose</span
 								>
 							</div>
@@ -2184,10 +2307,10 @@
 							<div class="my-auto grid grid-cols-5 items-stretch gap-6">
 								<!-- Code View -->
 								<div
-									class="col-span-3 flex flex-col justify-between rounded-2xl bg-slate-900 p-5 text-xs text-slate-200"
+									class="col-span-3 flex flex-col justify-between rounded-2xl bg-slate-900 p-4 text-slate-200"
 								>
 									<div
-										class="mb-2 flex items-center justify-between border-b border-slate-800 pb-2 font-mono text-slate-400"
+										class="mb-1 flex items-center justify-between border-b border-slate-800 pb-1 font-mono text-sm text-slate-400"
 									>
 										<span>docker-compose.yml (Flask + PostgreSQL)</span>
 										<button
@@ -2219,8 +2342,7 @@ services:
     volumes:
       - <span class="text-purple-400">db_data:</span>/var/lib/postgresql/data
 volumes:
-  <span class="text-purple-400">db_data:</span>
-									</pre>
+  <span class="text-purple-400">db_data:</span></pre>
 								</div>
 
 								<!-- Explanations -->
@@ -2229,28 +2351,28 @@ volumes:
 								>
 									<div class="space-y-1.5">
 										<h4 class="font-bold text-slate-800">Automatic DNS Discovery</h4>
-										<p class="leading-relaxed text-slate-600">
+										<p class="">
 											The web app service connects to the database using the hostname <code>db</code
 											> (resolved to the database container's IP by Docker's internal DNS).
 										</p>
 									</div>
 									<div class="space-y-1.5">
 										<h4 class="font-bold text-slate-800">depends_on Directive</h4>
-										<p class="leading-relaxed text-slate-600">
+										<p class="">
 											Defines startup order. The <code>db</code> service is started before the
 											<code>web</code> container is launched.
 										</p>
 									</div>
 									<div class="space-y-1.5">
 										<h4 class="font-bold text-slate-800">Persistent Named Volumes</h4>
-										<p class="leading-relaxed text-slate-600">
+										<p class="">
 											Maps <code>db_data</code> volume to PostgreSQL's storage directory. Database records
 											survive container restarts and updates.
 										</p>
 									</div>
 								</div>
 							</div>
-							<div class="mt-1 text-xs text-slate-400">
+							<div class="mt-2 text-sm">
 								Run 'docker compose up -d' to start this entire multi-container stack in the
 								background.
 							</div>
@@ -2261,21 +2383,23 @@ volumes:
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#2496ED]"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>Docker Compose CLI</span
 								>
 							</div>
 
 							<div class="my-auto space-y-4">
-								<h2 class="text-3xl font-bold text-slate-900">Docker Compose CLI Commands</h2>
+								<h2 class="text-4xl font-bold tracking-tight text-slate-900">
+									Docker Compose CLI Commands
+								</h2>
 
-								<div class="grid grid-cols-2 gap-4 pt-2 text-xs">
+								<div class="grid grid-cols-2 gap-4 pt-2">
 									<div class="space-y-2 rounded-xl border border-slate-100 bg-slate-50 p-4">
 										<div class="flex items-center justify-between">
 											<span class="font-mono font-bold text-blue-600">docker compose up</span>
-											<span class="font-mono text-slate-400">Build & Start</span>
+											<span class="font-mono text-sm text-slate-400">Build & Start</span>
 										</div>
-										<p class="leading-relaxed text-slate-600">
+										<p class="">
 											Builds, creates, and starts all services in the YAML file. Add the <code
 												>-d</code
 											>
@@ -2286,9 +2410,9 @@ volumes:
 									<div class="space-y-2 rounded-xl border border-slate-100 bg-slate-50 p-4">
 										<div class="flex items-center justify-between">
 											<span class="font-mono font-bold text-blue-600">docker compose down</span>
-											<span class="font-mono text-slate-400">Stop & Clean</span>
+											<span class="font-mono text-sm text-slate-400">Stop & Clean</span>
 										</div>
-										<p class="leading-relaxed text-slate-600">
+										<p class="">
 											Stops and removes all containers and networks created by <code>up</code>. Add
 											the <code>-v</code> flag to remove named volumes and clean data.
 										</p>
@@ -2297,9 +2421,9 @@ volumes:
 									<div class="space-y-2 rounded-xl border border-slate-100 bg-slate-50 p-4">
 										<div class="flex items-center justify-between">
 											<span class="font-mono font-bold text-blue-600">docker compose logs</span>
-											<span class="font-mono text-slate-400">Aggregate View</span>
+											<span class="font-mono text-sm text-slate-400">Aggregate View</span>
 										</div>
-										<p class="leading-relaxed text-slate-600">
+										<p class="">
 											Combines and shows logs from all running services with color-coded tags. Use <code
 												>docker compose logs -f web</code
 											> to tail a specific service's output.
@@ -2309,16 +2433,16 @@ volumes:
 									<div class="space-y-2 rounded-xl border border-slate-100 bg-slate-50 p-4">
 										<div class="flex items-center justify-between">
 											<span class="font-mono font-bold text-blue-600">docker compose ps</span>
-											<span class="font-mono font-bold text-slate-400">List stack</span>
+											<span class="font-mono text-sm font-bold text-slate-400">List stack</span>
 										</div>
-										<p class="leading-relaxed text-slate-600">
+										<p class="">
 											Lists status and details of all containers associated with the compose file.
 											Shows state, port mappings, and commands.
 										</p>
 									</div>
 								</div>
 							</div>
-							<div class="mt-2 text-xs text-slate-400">
+							<div class="mt-2 text-sm">
 								Compose commands must be run from the directory containing the docker-compose.yml
 								file.
 							</div>
@@ -2329,36 +2453,38 @@ volumes:
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#326CE5]"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>Orchestration</span
 								>
 							</div>
 
 							<div class="my-auto space-y-6">
-								<h2 class="text-3xl font-bold text-slate-900">What is Container Orchestration?</h2>
+								<h2 class="text-4xl font-bold tracking-tight text-slate-900">
+									What is Container Orchestration?
+								</h2>
 
 								<blockquote
-									class="rounded-r-lg border-l-4 border-[#326CE5] bg-slate-50 py-2 pr-4 pl-6 text-xl leading-relaxed font-medium text-slate-700 italic"
+									class="rounded-r-lg border-l-4 border-[#326CE5] bg-slate-50 py-2 pr-4 pl-6 text-xl font-medium text-slate-700 italic"
 								>
 									"Container orchestration is a software technology that automates the management,
 									deployment, scaling, and networking of containers at scale."
-									<span class="mt-2 block text-right text-xs font-bold text-slate-400"
+									<span class="mt-2 block text-right text-sm font-bold text-slate-400"
 										>— Industry Definition</span
 									>
 								</blockquote>
 
-								<div class="grid grid-cols-2 gap-8 pt-4 text-xs">
+								<div class="grid grid-cols-2 gap-8 pt-4">
 									<div class="space-y-2">
-										<h3 class="text-sm font-bold text-slate-800">The Management Challenge</h3>
-										<p class="leading-relaxed text-slate-600">
+										<h3 class="font-bold text-slate-800">The Management Challenge</h3>
+										<p class="">
 											While Docker and Compose are great for single servers, modern cloud
 											applications contain thousands of microservices running across hundreds of
 											machines, making manual management impossible.
 										</p>
 									</div>
 									<div class="space-y-2">
-										<h3 class="text-sm font-bold text-slate-800">Automated Tasks</h3>
-										<p class="leading-relaxed text-slate-600">
+										<h3 class="font-bold text-slate-800">Automated Tasks</h3>
+										<p class="">
 											Orchestration engines automatically handle scheduling containers onto nodes,
 											load balancing, health monitoring, self-healing, rolling updates, and
 											autoscaling.
@@ -2366,7 +2492,7 @@ volumes:
 									</div>
 								</div>
 							</div>
-							<div class="mt-2 text-xs text-slate-400">
+							<div class="mt-2 text-sm">
 								Eliminates human errors and guarantees application availability.
 							</div>
 						</div>
@@ -2376,51 +2502,53 @@ volumes:
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#326CE5]"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>Kubernetes</span
 								>
 							</div>
 
 							<div class="my-auto space-y-6">
-								<h2 class="text-3xl font-bold text-slate-900">What is Kubernetes (K8s)?</h2>
+								<h2 class="text-4xl font-bold tracking-tight text-slate-900">
+									What is Kubernetes (K8s)?
+								</h2>
 
 								<blockquote
-									class="rounded-r-lg border-l-4 border-[#326CE5] bg-slate-50 py-2 pr-4 pl-6 text-xl leading-relaxed font-medium text-slate-700 italic"
+									class="rounded-r-lg border-l-4 border-[#326CE5] bg-slate-50 py-2 pr-4 pl-6 text-xl font-medium text-slate-700 italic"
 								>
 									"Kubernetes is an open-source container-orchestration system for automating
 									computer application deployment, scaling, and management."
-									<span class="mt-2 block text-right text-xs font-bold text-slate-400"
+									<span class="mt-2 block text-right text-sm font-bold text-slate-400"
 										>— Official CNCF / Kubernetes Definition</span
 									>
 								</blockquote>
 
-								<div class="grid grid-cols-3 gap-6 pt-4 text-xs">
+								<div class="grid grid-cols-3 gap-6 pt-4">
 									<div class="space-y-2 rounded-2xl border border-slate-100 bg-slate-50 p-5">
-										<h3 class="text-sm font-bold text-slate-800">Declarative Model</h3>
-										<p class="leading-relaxed text-slate-600">
+										<h3 class="font-bold text-slate-800">Declarative Model</h3>
+										<p class="">
 											Define the desired state of your cluster in configuration files (YAML).
 											Kubernetes constantly monitors and modifies resources to match this state.
 										</p>
 									</div>
 
 									<div class="space-y-2 rounded-2xl border border-slate-100 bg-slate-50 p-5">
-										<h3 class="text-sm font-bold text-slate-800">Self-Healing</h3>
-										<p class="leading-relaxed text-slate-600">
+										<h3 class="font-bold text-slate-800">Self-Healing</h3>
+										<p class="">
 											Restarts failed containers, replaces/reschedules pods when nodes die, and
 											destroys containers that don't respond to health checks.
 										</p>
 									</div>
 
 									<div class="space-y-2 rounded-2xl border border-slate-100 bg-slate-50 p-5">
-										<h3 class="text-sm font-bold text-slate-800">Service Discovery & LB</h3>
-										<p class="leading-relaxed text-slate-600">
+										<h3 class="font-bold text-slate-800">Service Discovery & LB</h3>
+										<p class="">
 											Exposes containers using DNS names or IPs. If traffic to a container is high,
 											K8s can load balance and distribute network traffic automatically.
 										</p>
 									</div>
 								</div>
 							</div>
-							<div class="mt-2 text-xs text-slate-400">
+							<div class="mt-2 text-sm">
 								Originally designed by Google; now maintained by the Cloud Native Computing
 								Foundation (CNCF).
 							</div>
@@ -2431,24 +2559,26 @@ volumes:
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#326CE5]"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>Kubernetes</span
 								>
 							</div>
 
 							<div class="my-auto space-y-6">
-								<h2 class="text-3xl font-bold text-slate-900">Kubernetes Cluster Architecture</h2>
+								<h2 class="text-4xl font-bold tracking-tight text-slate-900">
+									Kubernetes Cluster Architecture
+								</h2>
 
 								<div class="grid grid-cols-2 gap-8 pt-4">
 									<div class="space-y-3 rounded-2xl border border-slate-100 bg-slate-50 p-6">
-										<h3 class="text-sm font-bold tracking-wider text-[#326CE5] uppercase">
+										<h3 class="font-bold tracking-wider text-[#326CE5] uppercase">
 											Control Plane (Master Node)
 										</h3>
-										<p class="text-xs leading-relaxed text-slate-600">
+										<p class="">
 											Manages the cluster's global state. Monitors cluster status, schedules new
 											deployments, and handles scaling and health checks:
 										</p>
-										<ul class="list-inside list-disc space-y-2 text-xs text-slate-500">
+										<ul class="list-inside list-disc space-y-2">
 											<li><code>kube-apiserver</code>: Entry gateway for REST commands.</li>
 											<li><code>etcd</code>: Distributed key-value store database.</li>
 											<li><code>kube-scheduler</code>: Assigns pods to worker nodes.</li>
@@ -2459,14 +2589,12 @@ volumes:
 									</div>
 
 									<div class="space-y-3 rounded-2xl border border-slate-100 bg-slate-50 p-6">
-										<h3 class="text-sm font-bold tracking-wider text-slate-800 uppercase">
-											Worker Nodes
-										</h3>
-										<p class="text-xs leading-relaxed text-slate-600">
+										<h3 class="font-bold tracking-wider text-slate-800 uppercase">Worker Nodes</h3>
+										<p class="">
 											Machines (physical or virtual) that run the application containers (Pods).
 											They take commands from the Control Plane:
 										</p>
-										<ul class="list-inside list-disc space-y-2 text-xs text-slate-500">
+										<ul class="list-inside list-disc space-y-2">
 											<li><code>kubelet</code>: Primary node agent ensuring container health.</li>
 											<li><code>kube-proxy</code>: Manages node network routing rules.</li>
 											<li>
@@ -2478,7 +2606,7 @@ volumes:
 									</div>
 								</div>
 							</div>
-							<div class="mt-2 text-xs text-slate-400">
+							<div class="mt-2 text-sm">
 								Control Plane components communicate securely with Worker Nodes via TLS.
 							</div>
 						</div>
@@ -2488,7 +2616,7 @@ volumes:
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#326CE5]"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>Interactive Architecture Diagram</span
 								>
 							</div>
@@ -2499,15 +2627,15 @@ volumes:
 									class="border-slate-150 flex flex-col justify-between space-y-4 rounded-2xl border bg-blue-50/10 p-5"
 								>
 									<div>
-										<h3 class="text-xs font-bold tracking-wider text-slate-800 uppercase">
+										<h3 class="font-bold tracking-wider text-slate-800 uppercase">
 											Control Plane (Master)
 										</h3>
-										<p class="mt-1 text-slate-500">Cluster brain and API gateway.</p>
+										<p class="mt-1">Cluster brain and API gateway.</p>
 									</div>
 
 									<div class="flex flex-col gap-2">
 										<button
-											class="rounded-lg border p-2.5 text-left text-xs font-semibold transition-all {activeK8sComponent ===
+											class="rounded-lg border p-2.5 text-left font-semibold transition-all {activeK8sComponent ===
 											'apiserver'
 												? 'border-[#326CE5] bg-[#326CE5] text-white'
 												: 'bg-white text-slate-700 hover:bg-slate-50'}"
@@ -2517,7 +2645,7 @@ volumes:
 											kube-apiserver
 										</button>
 										<button
-											class="rounded-lg border p-2.5 text-left text-xs font-semibold transition-all {activeK8sComponent ===
+											class="rounded-lg border p-2.5 text-left font-semibold transition-all {activeK8sComponent ===
 											'etcd'
 												? 'border-[#326CE5] bg-[#326CE5] text-white'
 												: 'bg-white text-slate-700 hover:bg-slate-50'}"
@@ -2527,7 +2655,7 @@ volumes:
 											etcd database
 										</button>
 										<button
-											class="rounded-lg border p-2.5 text-left text-xs font-semibold transition-all {activeK8sComponent ===
+											class="rounded-lg border p-2.5 text-left font-semibold transition-all {activeK8sComponent ===
 											'scheduler'
 												? 'border-[#326CE5] bg-[#326CE5] text-white'
 												: 'bg-white text-slate-700 hover:bg-slate-50'}"
@@ -2537,7 +2665,7 @@ volumes:
 											kube-scheduler
 										</button>
 										<button
-											class="rounded-lg border p-2.5 text-left text-xs font-semibold transition-all {activeK8sComponent ===
+											class="rounded-lg border p-2.5 text-left font-semibold transition-all {activeK8sComponent ===
 											'controller'
 												? 'border-[#326CE5] bg-[#326CE5] text-white'
 												: 'bg-white text-slate-700 hover:bg-slate-50'}"
@@ -2554,15 +2682,13 @@ volumes:
 									class="border-slate-150 flex flex-col justify-between space-y-4 rounded-2xl border bg-slate-50/50 p-5"
 								>
 									<div>
-										<h3 class="text-xs font-bold tracking-wider text-slate-800 uppercase">
-											Worker Node
-										</h3>
-										<p class="mt-1 text-slate-500">Executes container workloads.</p>
+										<h3 class="font-bold tracking-wider text-slate-800 uppercase">Worker Node</h3>
+										<p class="mt-1">Executes container workloads.</p>
 									</div>
 
 									<div class="flex flex-col gap-2">
 										<button
-											class="rounded-lg border p-2.5 text-left text-xs font-semibold transition-all {activeK8sComponent ===
+											class="rounded-lg border p-2.5 text-left font-semibold transition-all {activeK8sComponent ===
 											'kubelet'
 												? 'border-slate-800 bg-slate-800 text-white'
 												: 'bg-white text-slate-700 hover:bg-slate-50'}"
@@ -2572,7 +2698,7 @@ volumes:
 											kubelet agent
 										</button>
 										<button
-											class="rounded-lg border p-2.5 text-left text-xs font-semibold transition-all {activeK8sComponent ===
+											class="rounded-lg border p-2.5 text-left font-semibold transition-all {activeK8sComponent ===
 											'proxy'
 												? 'border-slate-800 bg-slate-800 text-white'
 												: 'bg-white text-slate-700 hover:bg-slate-50'}"
@@ -2582,7 +2708,7 @@ volumes:
 											kube-proxy rules
 										</button>
 										<button
-											class="rounded-lg border p-2.5 text-left text-xs font-semibold transition-all {activeK8sComponent ===
+											class="rounded-lg border p-2.5 text-left font-semibold transition-all {activeK8sComponent ===
 											'runtime'
 												? 'border-slate-800 bg-slate-800 text-white'
 												: 'bg-white text-slate-700 hover:bg-slate-50'}"
@@ -2592,7 +2718,7 @@ volumes:
 											Container Runtime
 										</button>
 										<button
-											class="rounded-lg border p-2.5 text-left text-xs font-semibold transition-all {activeK8sComponent ===
+											class="rounded-lg border p-2.5 text-left font-semibold transition-all {activeK8sComponent ===
 											'pod'
 												? 'border-emerald-600 bg-emerald-600 text-white'
 												: 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'}"
@@ -2610,24 +2736,22 @@ volumes:
 								>
 									{#if activeK8sComponent}
 										<div in:fade={{ duration: 120 }}>
-											<span class="block font-bold tracking-wider text-slate-400 uppercase"
+											<span class="block text-sm font-bold tracking-wider text-slate-400 uppercase"
 												>{k8sComponentInfo[activeK8sComponent].type}</span
 											>
 											<h4 class="mt-1 text-base font-extrabold text-slate-900">
 												{k8sComponentInfo[activeK8sComponent].title}
 											</h4>
-											<p class="mt-3 text-xs leading-relaxed text-slate-600">
+											<p class="mt-3">
 												{k8sComponentInfo[activeK8sComponent].desc}
 											</p>
-											<p
-												class="mt-3 border-t border-slate-200/60 pt-3 text-xs text-slate-500 italic"
-											>
+											<p class="mt-3 border-t border-slate-200/60 pt-3 italic">
 												<strong>Official Docs:</strong>
 												{k8sComponentInfo[activeK8sComponent].officialRef}
 											</p>
 										</div>
 									{:else}
-										<div class="text-center text-xs text-slate-400 italic">
+										<div class="text-center text-sm italic">
 											Click on any component on the left or middle column to inspect its role and
 											official Kubernetes documentation description.
 										</div>
@@ -2635,7 +2759,7 @@ volumes:
 								</div>
 							</div>
 
-							<div class="mt-2 text-xs text-slate-400">
+							<div class="mt-2 text-sm">
 								Kubectl CLI connects directly to the kube-apiserver port.
 							</div>
 						</div>
@@ -2645,28 +2769,30 @@ volumes:
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#326CE5]"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>Kubernetes Objects</span
 								>
 							</div>
 
 							<div class="my-auto space-y-6">
-								<h2 class="text-3xl font-bold text-slate-900">Kubernetes Objects: Pods</h2>
+								<h2 class="text-4xl font-bold tracking-tight text-slate-900">
+									Kubernetes Objects: Pods
+								</h2>
 
 								<blockquote
-									class="rounded-r-lg border-l-4 border-[#326CE5] bg-slate-50 py-2 pr-4 pl-6 text-xl leading-relaxed font-medium text-slate-700 italic"
+									class="rounded-r-lg border-l-4 border-[#326CE5] bg-slate-50 py-2 pr-4 pl-6 text-xl font-medium text-slate-700 italic"
 								>
 									"Pods are the smallest deployable units of computing that you can create and
 									manage in Kubernetes."
-									<span class="mt-2 block text-right text-xs font-bold text-slate-400"
+									<span class="mt-2 block text-right text-sm font-bold text-slate-400"
 										>— Kubernetes Official Definition</span
 									>
 								</blockquote>
 
-								<div class="grid grid-cols-3 gap-6 pt-4 text-xs">
+								<div class="grid grid-cols-3 gap-6 pt-4">
 									<div class="space-y-2 rounded-2xl border border-slate-100 bg-slate-50 p-5">
-										<h3 class="text-sm font-bold text-slate-800">Containers and Pods</h3>
-										<p class="leading-relaxed text-slate-600">
+										<h3 class="font-bold text-slate-800">Containers and Pods</h3>
+										<p class="">
 											A Pod represents a single instance of a running process. It can host a single
 											container, or multiple tightly-coupled containers that need to share
 											resources.
@@ -2674,23 +2800,23 @@ volumes:
 									</div>
 
 									<div class="space-y-2 rounded-2xl border border-slate-100 bg-slate-50 p-5">
-										<h3 class="text-sm font-bold text-slate-800">Shared Storage & IP</h3>
-										<p class="leading-relaxed text-slate-600">
+										<h3 class="font-bold text-slate-800">Shared Storage & IP</h3>
+										<p class="">
 											All containers in a Pod share the same network namespace (IP address and
 											ports) and can mount the same shared storage volumes.
 										</p>
 									</div>
 
 									<div class="space-y-2 rounded-2xl border border-slate-100 bg-slate-50 p-5">
-										<h3 class="text-sm font-bold text-slate-800">Ephemeral Lifecycle</h3>
-										<p class="leading-relaxed text-slate-600">
+										<h3 class="font-bold text-slate-800">Ephemeral Lifecycle</h3>
+										<p class="">
 											Pods are created, run, and eventually destroyed. They are ephemeral and do not
 											self-heal on their own. We use Controllers to manage their lifecycle.
 										</p>
 									</div>
 								</div>
 							</div>
-							<div class="mt-2 text-xs text-slate-400">
+							<div class="mt-2 text-sm">
 								Multiple containers in a single Pod communicate locally via localhost interfaces.
 							</div>
 						</div>
@@ -2700,50 +2826,52 @@ volumes:
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#326CE5]"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>Kubernetes Objects</span
 								>
 							</div>
 
 							<div class="my-auto space-y-6">
-								<h2 class="text-3xl font-bold text-slate-900">Kubernetes Objects: Deployments</h2>
+								<h2 class="text-4xl font-bold tracking-tight text-slate-900">
+									Kubernetes Objects: Deployments
+								</h2>
 
 								<blockquote
-									class="rounded-r-lg border-l-4 border-[#326CE5] bg-slate-50 py-2 pr-4 pl-6 text-xl leading-relaxed font-medium text-slate-700 italic"
+									class="rounded-r-lg border-l-4 border-[#326CE5] bg-slate-50 py-2 pr-4 pl-6 text-xl font-medium text-slate-700 italic"
 								>
 									"A Deployment provides declarative updates for Pods and ReplicaSets."
-									<span class="mt-2 block text-right text-xs font-bold text-slate-400"
+									<span class="mt-2 block text-right text-sm font-bold text-slate-400"
 										>— Kubernetes Official Definition</span
 									>
 								</blockquote>
 
-								<div class="grid grid-cols-3 gap-6 pt-4 text-xs">
+								<div class="grid grid-cols-3 gap-6 pt-4">
 									<div class="space-y-2 rounded-2xl border border-slate-100 bg-slate-50 p-5">
-										<h3 class="text-sm font-bold text-slate-800">Replicas & Scale</h3>
-										<p class="leading-relaxed text-slate-600">
+										<h3 class="font-bold text-slate-800">Replicas & Scale</h3>
+										<p class="">
 											Specify the desired number of Pod instances (replicas). The Deployment
 											controller ensures that number of Pods run across worker nodes.
 										</p>
 									</div>
 
 									<div class="space-y-2 rounded-2xl border border-slate-100 bg-slate-50 p-5">
-										<h3 class="text-sm font-bold text-slate-800">Self-Healing</h3>
-										<p class="leading-relaxed text-slate-600">
+										<h3 class="font-bold text-slate-800">Self-Healing</h3>
+										<p class="">
 											If a worker node crashes, the Deployment controller automatically recreates
 											the lost Pods on other healthy nodes to restore the replica count.
 										</p>
 									</div>
 
 									<div class="space-y-2 rounded-2xl border border-slate-100 bg-slate-50 p-5">
-										<h3 class="text-sm font-bold text-slate-800">Rolling Updates</h3>
-										<p class="leading-relaxed text-slate-600">
+										<h3 class="font-bold text-slate-800">Rolling Updates</h3>
+										<p class="">
 											Update your app to a new version with zero downtime. The Deployment controller
 											replaces old pods with new ones sequentially.
 										</p>
 									</div>
 								</div>
 							</div>
-							<div class="mt-2 text-xs text-slate-400">
+							<div class="mt-2 text-sm">
 								Deployments abstract Pod creation details, providing version rollbacks and scaling
 								controls.
 							</div>
@@ -2754,7 +2882,7 @@ volumes:
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#326CE5]"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>Kubernetes Config</span
 								>
 							</div>
@@ -2762,10 +2890,10 @@ volumes:
 							<div class="my-auto grid grid-cols-5 items-stretch gap-6">
 								<!-- Code View -->
 								<div
-									class="col-span-3 flex flex-col justify-between rounded-2xl bg-slate-900 p-5 text-xs text-slate-200"
+									class="col-span-3 flex flex-col justify-between rounded-2xl bg-slate-900 p-4 text-slate-200"
 								>
 									<div
-										class="mb-2 flex items-center justify-between border-b border-slate-800 pb-2 font-mono text-slate-400"
+										class="mb-1 flex items-center justify-between border-b border-slate-800 pb-1 font-mono text-sm text-slate-400"
 									>
 										<span>deployment.yaml</span>
 										<button
@@ -2797,8 +2925,7 @@ spec:
       - name: flask
         image: flask-app:v1
         ports:
-        - containerPort: 5000
-									</pre>
+        - containerPort: 5000</pre>
 								</div>
 
 								<!-- Explanations -->
@@ -2807,28 +2934,28 @@ spec:
 								>
 									<div class="space-y-1">
 										<h4 class="font-bold text-slate-800">Deployment Resource</h4>
-										<p class="leading-relaxed text-slate-600">
+										<p class="">
 											Declares a Deployment object. API server maps this to controllers which manage
 											ReplicaSets automatically.
 										</p>
 									</div>
 									<div class="space-y-1">
 										<h4 class="font-bold text-slate-800">Replicas Definition</h4>
-										<p class="leading-relaxed text-slate-600">
+										<p class="">
 											Requests <code>3</code> running Pod instances. If any instance crashes, K8s will
 											spin up a replacement immediately.
 										</p>
 									</div>
 									<div class="space-y-1">
 										<h4 class="font-bold text-slate-800">Labels and Selectors</h4>
-										<p class="leading-relaxed text-slate-600">
+										<p class="">
 											Selects pods matching <code>app: flask-web</code>. Connects the deployment
 											controller to its child pods.
 										</p>
 									</div>
 								</div>
 							</div>
-							<div class="mt-1 text-xs text-slate-400">
+							<div class="mt-2 text-sm">
 								Apply this config to your cluster using 'kubectl apply -f deployment.yaml'.
 							</div>
 						</div>
@@ -2838,51 +2965,53 @@ spec:
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#326CE5]"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>Kubernetes Objects</span
 								>
 							</div>
 
 							<div class="my-auto space-y-6">
-								<h2 class="text-3xl font-bold text-slate-900">Kubernetes Objects: Services</h2>
+								<h2 class="text-4xl font-bold tracking-tight text-slate-900">
+									Kubernetes Objects: Services
+								</h2>
 
 								<blockquote
-									class="rounded-r-lg border-l-4 border-[#326CE5] bg-slate-50 py-2 pr-4 pl-6 text-xl leading-relaxed font-medium text-slate-700 italic"
+									class="rounded-r-lg border-l-4 border-[#326CE5] bg-slate-50 py-2 pr-4 pl-6 text-xl font-medium text-slate-700 italic"
 								>
 									"An abstract way to expose an application running on a set of Pods as a network
 									service."
-									<span class="mt-2 block text-right text-xs font-bold text-slate-400"
+									<span class="mt-2 block text-right text-sm font-bold text-slate-400"
 										>— Kubernetes Official Definition</span
 									>
 								</blockquote>
 
-								<div class="grid grid-cols-3 gap-6 pt-4 text-xs">
+								<div class="grid grid-cols-3 gap-6 pt-4">
 									<div class="space-y-2 rounded-2xl border border-slate-100 bg-slate-50 p-5">
-										<h3 class="text-sm font-bold text-slate-800">ClusterIP (Default)</h3>
-										<p class="leading-relaxed text-slate-600">
+										<h3 class="font-bold text-slate-800">ClusterIP (Default)</h3>
+										<p class="">
 											Exposes the service on a cluster-internal IP. Good for backend apps or
 											database services that should only be accessible inside the cluster.
 										</p>
 									</div>
 
 									<div class="space-y-2 rounded-2xl border border-slate-100 bg-slate-50 p-5">
-										<h3 class="text-sm font-bold text-slate-800">NodePort</h3>
-										<p class="leading-relaxed text-slate-600">
+										<h3 class="font-bold text-slate-800">NodePort</h3>
+										<p class="">
 											Exposes the service on each Node's IP at a static port (30000-32767). Allows
 											routing external traffic to the service from outside the cluster.
 										</p>
 									</div>
 
 									<div class="space-y-2 rounded-2xl border border-slate-100 bg-slate-50 p-5">
-										<h3 class="text-sm font-bold text-slate-800">LoadBalancer</h3>
-										<p class="leading-relaxed text-slate-600">
+										<h3 class="font-bold text-slate-800">LoadBalancer</h3>
+										<p class="">
 											Exposes the service externally using a cloud provider's load balancer (e.g.
 											AWS ELB). Automatically handles external IP allocation and routing.
 										</p>
 									</div>
 								</div>
 							</div>
-							<div class="mt-2 text-xs text-slate-400">
+							<div class="mt-2 text-sm">
 								Services use label selectors to discover and direct traffic to Pod instances
 								automatically.
 							</div>
@@ -2893,7 +3022,7 @@ spec:
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#326CE5]"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>Kubernetes Config</span
 								>
 							</div>
@@ -2904,7 +3033,7 @@ spec:
 									class="col-span-3 flex flex-col justify-between rounded-2xl bg-slate-900 p-5 text-slate-200"
 								>
 									<div
-										class="mb-2 flex items-center justify-between border-b border-slate-800 pb-2 font-mono text-slate-400"
+										class="mb-2 flex items-center justify-between border-b border-slate-800 pb-2 font-mono text-sm text-slate-400"
 									>
 										<span>service.yaml</span>
 										<button
@@ -2937,7 +3066,7 @@ spec:
 								>
 									<div class="space-y-1">
 										<h4 class="font-bold text-slate-800">Service Definition</h4>
-										<p class="leading-relaxed text-slate-600">
+										<p class="">
 											Exposes the application on a network interface. Selects target Pods using the <code
 												>app: flask-web</code
 											> label.
@@ -2945,21 +3074,21 @@ spec:
 									</div>
 									<div class="space-y-1">
 										<h4 class="font-bold text-slate-800">Port Configuration</h4>
-										<p class="leading-relaxed text-slate-600">
+										<p class="">
 											Exposes port <code>80</code> inside the cluster and maps it to the target port
 											<code>5000</code> of the running flask app container.
 										</p>
 									</div>
 									<div class="space-y-1">
 										<h4 class="font-bold text-slate-800">NodePort Exposure</h4>
-										<p class="leading-relaxed text-slate-600">
+										<p class="">
 											Exposes a random port (30000-32767) on all cluster nodes. External traffic
 											sending requests to that port is routed to the pods.
 										</p>
 									</div>
 								</div>
 							</div>
-							<div class="mt-1 text-xs text-slate-400">
+							<div class="mt-2 text-sm">
 								Apply this config to expose your app using 'kubectl apply -f service.yaml'.
 							</div>
 						</div>
@@ -2969,46 +3098,48 @@ spec:
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#326CE5]"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>Kubernetes Objects</span
 								>
 							</div>
 
 							<div class="my-auto space-y-6">
-								<h2 class="text-3xl font-bold text-slate-900">Kubernetes ConfigMaps & Secrets</h2>
+								<h2 class="text-4xl font-bold tracking-tight text-slate-900">
+									Kubernetes ConfigMaps & Secrets
+								</h2>
 
-								<p class="max-w-3xl text-lg leading-relaxed font-light text-slate-700">
+								<p class="max-w-3xl text-lg font-light text-slate-700">
 									Decouple configuration parameters from container images. Keep configuration
 									variables separate from your application code.
 								</p>
 
-								<div class="grid grid-cols-2 gap-8 pt-4 text-xs">
+								<div class="grid grid-cols-2 gap-8 pt-4">
 									<div class="space-y-3 rounded-2xl border border-slate-100 bg-slate-50 p-6">
-										<h3 class="text-sm font-bold text-slate-800">ConfigMaps</h3>
-										<p class="leading-relaxed font-light text-slate-600">
+										<h3 class="font-bold text-slate-800">ConfigMaps</h3>
+										<p class="font-light">
 											Used to store non-confidential configuration data in key-value pairs. Can be
 											injected into container runtimes as environment variables, command-line
 											arguments, or mounted configuration files.
 										</p>
-										<div class="rounded bg-slate-900 p-2 font-mono text-slate-300">
+										<div class="rounded-xl bg-slate-900 p-2 font-mono text-slate-300">
 											kubectl create configmap app-config --from-literal=API_URL="api.domain.com"
 										</div>
 									</div>
 
 									<div class="space-y-3 rounded-2xl border border-slate-100 bg-slate-50 p-6">
-										<h3 class="text-sm font-bold text-slate-800">Secrets</h3>
-										<p class="leading-relaxed font-light text-slate-600">
+										<h3 class="font-bold text-slate-800">Secrets</h3>
+										<p class="font-light">
 											Used to store sensitive data like passwords, OAuth tokens, and SSH keys.
 											Secrets are stored in base64 format and injected into Pods without exposing
 											raw text in configs.
 										</p>
-										<div class="rounded bg-slate-900 p-2 font-mono text-slate-300">
+										<div class="rounded-xl bg-slate-900 p-2 font-mono text-slate-300">
 											kubectl create secret generic db-pass --from-literal=password="db_secret_pass"
 										</div>
 									</div>
 								</div>
 							</div>
-							<div class="mt-2 font-mono text-xs text-slate-400">
+							<div class="mt-2 text-sm">
 								Both ConfigMaps and Secrets can be dynamically updated without rebuilding container
 								images.
 							</div>
@@ -3019,53 +3150,53 @@ spec:
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#326CE5]"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>Kubernetes Tools</span
 								>
 							</div>
 
 							<div class="my-auto space-y-6">
-								<h2 class="text-3xl font-bold text-slate-900">
+								<h2 class="text-4xl font-bold tracking-tight text-slate-900">
 									Helm: The Kubernetes Package Manager
 								</h2>
 
 								<blockquote
-									class="rounded-r-lg border-l-4 border-[#326CE5] bg-slate-50 py-2 pr-4 pl-6 text-xl leading-relaxed font-medium text-slate-700 italic"
+									class="rounded-r-lg border-l-4 border-[#326CE5] bg-slate-50 py-2 pr-4 pl-6 text-xl font-medium text-slate-700 italic"
 								>
 									"Helm is the package manager for Kubernetes. Helm helps you manage Kubernetes
 									applications through Helm Charts."
-									<span class="mt-2 block text-right text-xs font-bold text-slate-400"
+									<span class="mt-2 block text-right text-sm font-bold text-slate-400"
 										>— Helm Official Definition</span
 									>
 								</blockquote>
 
-								<div class="grid grid-cols-3 gap-6 pt-4 text-xs">
+								<div class="grid grid-cols-3 gap-6 pt-4">
 									<div class="space-y-2 rounded-2xl border border-slate-100 bg-slate-50 p-5">
-										<h3 class="text-sm font-bold text-slate-800">Helm Charts</h3>
-										<p class="leading-relaxed text-slate-600">
+										<h3 class="font-bold text-slate-800">Helm Charts</h3>
+										<p class="">
 											A collection of resource templates and configuration schemas defining a
 											Kubernetes application. Simplifies sharing and packaging.
 										</p>
 									</div>
 
 									<div class="space-y-2 rounded-2xl border border-slate-100 bg-slate-50 p-5">
-										<h3 class="text-sm font-bold text-slate-800">YAML Templating</h3>
-										<p class="leading-relaxed text-slate-600">
+										<h3 class="font-bold text-slate-800">YAML Templating</h3>
+										<p class="">
 											Enables dynamic variable injection (e.g. replica count, image tags) using Go
 											templating, removing the need for duplicate YAML files across environments.
 										</p>
 									</div>
 
 									<div class="space-y-2 rounded-2xl border border-slate-100 bg-slate-50 p-5">
-										<h3 class="text-sm font-bold text-slate-800">Release Management</h3>
-										<p class="leading-relaxed text-slate-600">
+										<h3 class="font-bold text-slate-800">Release Management</h3>
+										<p class="">
 											Installs and upgrades application packages cleanly. Supports rolling back to
 											previous versions in case of deployment failures.
 										</p>
 									</div>
 								</div>
 							</div>
-							<div class="mt-2 text-xs text-slate-400">
+							<div class="mt-2 text-sm">
 								Common Helm commands: 'helm install', 'helm upgrade', 'helm rollback'.
 							</div>
 						</div>
@@ -3075,21 +3206,21 @@ spec:
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#326CE5]"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>Kubernetes Simulation</span
 								>
 							</div>
 
 							<div class="my-auto space-y-6">
-								<h2 class="text-3xl font-bold text-slate-900">
+								<h2 class="text-4xl font-bold tracking-tight text-slate-900">
 									Kubernetes Local Simulation: Minikube
 								</h2>
 
-								<div class="grid grid-cols-2 gap-8 pt-2 text-xs">
+								<div class="grid grid-cols-2 gap-8 pt-2">
 									<div class="space-y-4">
 										<div>
 											<h3 class="mb-1 font-bold text-slate-800">What is Minikube?</h3>
-											<p class="leading-relaxed text-slate-600">
+											<p class="">
 												An official Kubernetes tool that runs a local single-node cluster inside a
 												VM or Docker container on your computer. Great for local development and
 												testing.
@@ -3097,14 +3228,12 @@ spec:
 										</div>
 										<div>
 											<h3 class="mb-1 font-bold text-slate-800">1. Starting Minikube</h3>
-											<p class="leading-relaxed text-slate-600">
-												Launch Minikube using Docker as the driver runtime:
-											</p>
+											<p class="">Launch Minikube using Docker as the driver runtime:</p>
 											<div
 												class="relative mt-2 rounded-lg bg-slate-900 p-3 font-mono text-slate-100"
 											>
 												<button
-													class="absolute top-2 right-2 text-slate-400 hover:text-white"
+													class="absolute top-2 right-2 text-sm text-slate-400 hover:text-white"
 													onclick={() => copyCode('minikube start --driver=docker')}>Copy</button
 												>
 												minikube start --driver=docker
@@ -3115,7 +3244,7 @@ spec:
 									<div class="space-y-4">
 										<div>
 											<h3 class="mb-1 font-bold text-slate-800">2. Viewing Cluster Dashboard</h3>
-											<p class="leading-relaxed text-slate-600">
+											<p class="">
 												Open a web-based GUI dashboard to view cluster resources (deployments, pods,
 												services, replica sets):
 											</p>
@@ -3123,7 +3252,7 @@ spec:
 												class="relative mt-2 rounded-lg bg-slate-900 p-3 font-mono text-slate-100"
 											>
 												<button
-													class="absolute top-2 right-2 text-slate-400 hover:text-white"
+													class="absolute top-2 right-2 text-sm text-slate-400 hover:text-white"
 													onclick={() => copyCode('minikube dashboard')}>Copy</button
 												>
 												minikube dashboard
@@ -3131,7 +3260,7 @@ spec:
 										</div>
 										<div>
 											<h3 class="mb-1 font-bold text-slate-800">3. Accessing NodePort Services</h3>
-											<p class="leading-relaxed text-slate-600">
+											<p class="">
 												Creates a tunnel routing localhost requests directly to exposed cluster
 												services:
 											</p>
@@ -3139,7 +3268,7 @@ spec:
 												class="relative mt-2 rounded-lg bg-slate-900 p-3 font-mono text-slate-100"
 											>
 												<button
-													class="absolute top-2 right-2 text-slate-400 hover:text-white"
+													class="absolute top-2 right-2 text-sm text-slate-400 hover:text-white"
 													onclick={() => copyCode('minikube service flask-service')}>Copy</button
 												>
 												minikube service flask-service
@@ -3148,7 +3277,7 @@ spec:
 									</div>
 								</div>
 							</div>
-							<div class="mt-2 text-xs text-slate-400">
+							<div class="mt-2 text-sm">
 								Minikube supports basic developer features like ingress, dns, and dashboard plugins.
 							</div>
 						</div>
@@ -3158,23 +3287,25 @@ spec:
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#326CE5]"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>Kubernetes CLI</span
 								>
 							</div>
 
 							<div class="my-auto space-y-4">
-								<h2 class="text-3xl font-bold text-slate-900">Kubectl CLI Commands</h2>
+								<h2 class="text-4xl font-bold tracking-tight text-slate-900">
+									Kubectl CLI Commands
+								</h2>
 
-								<div class="grid grid-cols-2 gap-4 pt-2 text-xs">
+								<div class="grid grid-cols-2 gap-4 pt-2">
 									<div class="space-y-2 rounded-xl border border-slate-100 bg-slate-50 p-4">
 										<div class="flex items-center justify-between">
 											<span class="font-mono font-bold text-blue-600"
 												>kubectl apply -f config.yaml</span
 											>
-											<span class="font-mono text-slate-400">Create & Update</span>
+											<span class="font-mono text-sm text-slate-400">Create & Update</span>
 										</div>
-										<p class="leading-relaxed text-slate-600">
+										<p class="">
 											Applies configuration files to the cluster. Creates new resources or updates
 											existing ones to match target specifications.
 										</p>
@@ -3183,9 +3314,9 @@ spec:
 									<div class="space-y-2 rounded-xl border border-slate-100 bg-slate-50 p-4">
 										<div class="flex items-center justify-between">
 											<span class="font-mono font-bold text-blue-600">kubectl get resources</span>
-											<span class="font-mono text-slate-400">List status</span>
+											<span class="font-mono text-sm text-slate-400">List status</span>
 										</div>
-										<p class="leading-relaxed text-slate-600">
+										<p class="">
 											Lists active resources. e.g. <code>kubectl get pods</code> or
 											<code>kubectl get deployments</code>. Add the <code>-o wide</code> flag to display
 											IP allocations.
@@ -3197,9 +3328,9 @@ spec:
 											<span class="font-mono font-bold text-blue-600"
 												>kubectl describe pod pod-name</span
 											>
-											<span class="font-mono text-slate-400">Diagnostics</span>
+											<span class="font-mono text-sm text-slate-400">Diagnostics</span>
 										</div>
-										<p class="leading-relaxed text-slate-600">
+										<p class="">
 											Shows details and lifecycle events (e.g. ImagePullBackOff, CrashLoopBackOff)
 											of a resource. Useful for debugging configuration errors.
 										</p>
@@ -3208,9 +3339,9 @@ spec:
 									<div class="space-y-2 rounded-xl border border-slate-100 bg-slate-50 p-4">
 										<div class="flex items-center justify-between">
 											<span class="font-mono font-bold text-blue-600">kubectl logs & exec</span>
-											<span class="font-mono text-slate-400">Inspecting</span>
+											<span class="font-mono text-sm text-slate-400">Inspecting</span>
 										</div>
-										<p class="leading-relaxed text-slate-600">
+										<p class="">
 											<code>kubectl logs pod-name</code> fetches STDOUT logs.
 											<code>kubectl exec -it pod-name -- bash</code> spawns an interactive shell inside
 											a running pod container.
@@ -3218,7 +3349,7 @@ spec:
 									</div>
 								</div>
 							</div>
-							<div class="mt-2 text-xs text-slate-400">
+							<div class="mt-2 text-sm">
 								Kubectl relies on kubeconfig credentials (typically stored in ~/.kube/config).
 							</div>
 						</div>
@@ -3228,22 +3359,20 @@ spec:
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#FF9900]"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>CI/CD DevOps</span
 								>
 							</div>
 
 							<div class="my-auto space-y-6">
-								<h2 class="text-3xl font-bold text-slate-900">
+								<h2 class="text-4xl font-bold tracking-tight text-slate-900">
 									Containers in CI/CD Build Pipelines
 								</h2>
 
 								<div
-									class="border-slate-150 relative space-y-4 rounded-2xl border bg-white p-6 text-xs shadow-sm"
+									class="border-slate-150 relative space-y-4 rounded-2xl border bg-white p-6 shadow-sm"
 								>
-									<div
-										class="relative flex items-stretch justify-between gap-2 text-center text-sm"
-									>
+									<div class="relative flex items-stretch justify-between gap-2 text-center">
 										<!-- Background connecting line -->
 										<div class="absolute top-10 right-10 left-10 z-0 h-0.5 bg-slate-200"></div>
 
@@ -3271,14 +3400,14 @@ spec:
 												</div>
 											</div>
 											<div class="mb-2 font-bold text-slate-800">1. Build Image</div>
-											<p class="text-xs leading-relaxed text-slate-500">
+											<p class="">
 												Code commits trigger <code class="text-[#FF9900]">docker build</code>.
 												Source code is packaged into read-only layers.
 											</p>
 										</div>
 
 										<div
-											class="z-10 flex items-center justify-center rounded-full bg-white px-1 text-slate-400"
+											class="z-10 flex items-center justify-center rounded-full bg-white px-1 text-sm text-slate-400"
 										>
 											<svg
 												xmlns="http://www.w3.org/2000/svg"
@@ -3326,14 +3455,14 @@ spec:
 												</div>
 											</div>
 											<div class="mb-2 font-bold text-slate-800">2. Scan & Test</div>
-											<p class="text-xs leading-relaxed text-slate-500">
+											<p class="">
 												Run unit tests inside the container. Scan image layers for CVE
 												vulnerabilities.
 											</p>
 										</div>
 
 										<div
-											class="z-10 flex items-center justify-center rounded-full bg-white px-1 text-slate-400"
+											class="z-10 flex items-center justify-center rounded-full bg-white px-1 text-sm text-slate-400"
 										>
 											<svg
 												xmlns="http://www.w3.org/2000/svg"
@@ -3375,14 +3504,14 @@ spec:
 												</div>
 											</div>
 											<div class="mb-2 font-bold text-slate-800">3. Registry Push</div>
-											<p class="text-xs leading-relaxed text-slate-500">
+											<p class="">
 												Tag image with Git SHA and <code class="text-purple-600">docker push</code> to
 												secure registry (ECR/Hub).
 											</p>
 										</div>
 
 										<div
-											class="z-10 flex items-center justify-center rounded-full bg-white px-1 text-slate-400"
+											class="z-10 flex items-center justify-center rounded-full bg-white px-1 text-sm text-slate-400"
 										>
 											<svg
 												xmlns="http://www.w3.org/2000/svg"
@@ -3423,7 +3552,7 @@ spec:
 												</div>
 											</div>
 											<div class="mb-2 font-bold text-slate-800">4. K8s Deploy</div>
-											<p class="text-xs leading-relaxed text-slate-500">
+											<p class="">
 												Update cluster deployment with the new verified tag for automated rollout.
 											</p>
 										</div>
@@ -3431,7 +3560,7 @@ spec:
 
 									<div class="space-y-2 border-t border-slate-100 pt-4">
 										<h4 class="font-bold text-slate-800">Pipeline Advantage</h4>
-										<p class=" leading-relaxed font-light text-slate-600">
+										<p class="font-light">
 											Docker eliminates "it works on my machine" bugs. The exact container image
 											verified in the testing pipeline runs in production without configuration
 											changes.
@@ -3439,7 +3568,7 @@ spec:
 									</div>
 								</div>
 							</div>
-							<div class="mt-2 text-xs text-slate-400">
+							<div class="mt-2 text-sm">
 								Common registries: Docker Hub, AWS ECR, GitHub Container Registry (GHCR).
 							</div>
 						</div>
@@ -3449,21 +3578,21 @@ spec:
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#FF9900]"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>Operations</span
 								>
 							</div>
 
 							<div class="my-auto space-y-6">
-								<h2 class="text-3xl font-bold text-slate-900">
+								<h2 class="text-4xl font-bold tracking-tight text-slate-900">
 									Security & Operational Best Practices
 								</h2>
 
-								<div class="grid grid-cols-2 gap-8 pt-2 text-xs">
+								<div class="grid grid-cols-2 gap-8 pt-2">
 									<div class="space-y-4">
 										<div>
 											<h3 class="mb-1 font-bold text-slate-800">1. Minimize Attack Surface</h3>
-											<p class="leading-relaxed font-light text-slate-600">
+											<p class="font-light">
 												Use small, secure base images (e.g. <code>alpine</code> or
 												<code>distroless</code>). Exclude dev utilities like package managers,
 												compiler tools, or debuggers from production images.
@@ -3471,7 +3600,7 @@ spec:
 										</div>
 										<div>
 											<h3 class="mb-1 font-bold text-slate-800">2. Run as Non-Root User</h3>
-											<p class="leading-relaxed font-light text-slate-600">
+											<p class="font-light">
 												By default, containers run processes as root. Change user privileges inside
 												the Dockerfile (<code>USER appuser</code>) to limit damage if a container is
 												compromised.
@@ -3482,14 +3611,14 @@ spec:
 									<div class="space-y-4">
 										<div>
 											<h3 class="mb-1 font-bold text-slate-800">3. Set Resource Limits</h3>
-											<p class="leading-relaxed font-light text-slate-600">
+											<p class="font-light">
 												Always define CPU and memory limits in container configs. Prevents single
 												containers from consuming all host resources and crashing adjacent services.
 											</p>
 										</div>
 										<div>
 											<h3 class="mb-1 font-bold text-slate-800">4. Immutable File System</h3>
-											<p class="leading-relaxed font-light text-slate-600">
+											<p class="font-light">
 												Mount root filesystem as read-only (<code>--read-only</code>) where
 												possible. Restricts attackers from downloading and executing malicious
 												scripts inside running containers.
@@ -3498,7 +3627,7 @@ spec:
 									</div>
 								</div>
 							</div>
-							<div class="mt-2 text-xs text-slate-400">
+							<div class="mt-2 text-sm">
 								Regularly run image scanning tools (like Trivy or Docker Scout) in build pipelines.
 							</div>
 						</div>
@@ -3508,36 +3637,36 @@ spec:
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#FF9900]"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>Operations</span
 								>
 							</div>
 
 							<div class="my-auto space-y-6">
-								<h2 class="text-3xl font-bold text-slate-900">
+								<h2 class="text-4xl font-bold tracking-tight text-slate-900">
 									Container Monitoring & Observability
 								</h2>
 
-								<div class="grid grid-cols-3 gap-6 pt-4 text-xs">
+								<div class="grid grid-cols-3 gap-6 pt-4">
 									<div class="space-y-2 rounded-2xl border border-slate-100 bg-slate-50 p-5">
-										<h3 class="text-sm font-bold text-slate-800">Resource Metrics</h3>
-										<p class="leading-relaxed text-slate-600">
+										<h3 class="font-bold text-slate-800">Resource Metrics</h3>
+										<p class="">
 											Track CPU, memory usage, network traffic, and disk I/O. Use tools like
 											Prometheus to collect node-level metrics and Grafana to visualize data.
 										</p>
 									</div>
 
 									<div class="space-y-2 rounded-2xl border border-slate-100 bg-slate-50 p-5">
-										<h3 class="text-sm font-bold text-slate-800">Health Probes</h3>
-										<p class="leading-relaxed text-slate-600">
+										<h3 class="font-bold text-slate-800">Health Probes</h3>
+										<p class="">
 											Configure Liveness probes to detect if a container needs restarting, and
 											Readiness probes to check if it is ready to receive network traffic.
 										</p>
 									</div>
 
 									<div class="space-y-2 rounded-2xl border border-slate-100 bg-slate-50 p-5">
-										<h3 class="text-sm font-bold text-slate-800">Centralized Logging</h3>
-										<p class="leading-relaxed text-slate-600">
+										<h3 class="font-bold text-slate-800">Centralized Logging</h3>
+										<p class="">
 											Ship container logs (STDOUT/STDERR) to a centralized storage hub (like
 											Elasticsearch, Fluentd, Grafana Loki, or AWS CloudWatch) for searching and
 											debugging.
@@ -3545,7 +3674,7 @@ spec:
 									</div>
 								</div>
 							</div>
-							<div class="mt-2 text-xs text-slate-400">
+							<div class="mt-2 text-sm">
 								Observability is essential to maintain service level agreements (SLAs) in
 								production.
 							</div>
@@ -3556,27 +3685,29 @@ spec:
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-slate-800"></div>
-								<span class="text-xs font-bold tracking-wider text-slate-400 uppercase"
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
 									>References</span
 								>
 							</div>
 
 							<div class="my-auto space-y-6">
-								<h2 class="text-3xl font-bold text-slate-900">Official Documentation Links</h2>
+								<h2 class="text-4xl font-bold tracking-tight text-slate-900">
+									Official Documentation Links
+								</h2>
 
 								<div class="grid grid-cols-2 gap-8 pt-2">
 									<div class="space-y-3">
-										<h3 class="border-b border-slate-100 pb-2 text-xs font-bold text-slate-800">
+										<h3 class="border-b border-slate-100 pb-2 font-bold text-slate-800">
 											Docker Platform Docs
 										</h3>
-										<ul class="space-y-2 text-slate-600">
+										<ul class="space-y-2">
 											<li>
 												<a
 													href="https://docs.docker.com/"
 													target="_blank"
 													class="font-mono text-blue-600 hover:underline">docs.docker.com</a
 												>
-												<span class="text-slate-400">— Core Docker documentation</span>
+												<span class="text-sm text-slate-400">— Core Docker documentation</span>
 											</li>
 											<li>
 												<a
@@ -3585,7 +3716,7 @@ spec:
 													class="font-mono text-blue-600 hover:underline"
 													>docs.docker.com/engine/reference/cli</a
 												>
-												<span class="text-slate-400">— CLI commands breakdown</span>
+												<span class="text-sm text-slate-400">— CLI commands breakdown</span>
 											</li>
 											<li>
 												<a
@@ -3593,23 +3724,23 @@ spec:
 													target="_blank"
 													class="font-mono text-blue-600 hover:underline">docs.docker.com/compose</a
 												>
-												<span class="text-slate-400">— Docker Compose reference</span>
+												<span class="text-sm text-slate-400">— Docker Compose reference</span>
 											</li>
 										</ul>
 									</div>
 
 									<div class="space-y-3">
-										<h3 class="border-b border-slate-100 pb-2 text-xs font-bold text-slate-800">
+										<h3 class="border-b border-slate-100 pb-2 font-bold text-slate-800">
 											Kubernetes & Cloud Docs
 										</h3>
-										<ul class="space-y-2 text-slate-600">
+										<ul class="space-y-2">
 											<li>
 												<a
 													href="https://kubernetes.io/docs/"
 													target="_blank"
 													class="font-mono text-blue-600 hover:underline">kubernetes.io/docs</a
 												>
-												<span class="text-slate-400">— Official Kubernetes guides</span>
+												<span class="text-sm text-slate-400">— Official Kubernetes guides</span>
 											</li>
 											<li>
 												<a
@@ -3618,7 +3749,7 @@ spec:
 													class="font-mono text-blue-600 hover:underline"
 													>aws.amazon.com/what-is/containerization</a
 												>
-												<span class="text-slate-400">— AWS Containerization overview</span>
+												<span class="text-sm text-slate-400">— AWS Containerization overview</span>
 											</li>
 											<li>
 												<a
@@ -3626,20 +3757,22 @@ spec:
 													target="_blank"
 													class="font-mono text-blue-600 hover:underline">helm.sh/docs</a
 												>
-												<span class="text-slate-400">— Helm Package Manager documentation</span>
+												<span class="text-sm text-slate-400"
+													>— Helm Package Manager documentation</span
+												>
 											</li>
 										</ul>
 									</div>
 								</div>
 							</div>
-							<div class="mt-2 text-xs text-slate-400">
+							<div class="mt-2 text-sm">
 								Ensure your local cluster runs the version matching production docs.
 							</div>
 						</div>
 					{/if}
 				</div>
-			{/key}
-		</div>
+			</div>
+		{/key}
 	</div>
 
 	<!-- ABSOLUTE ZOOM BUTTONS IN THE CORNER -->
@@ -3647,7 +3780,7 @@ spec:
 		class="absolute top-6 right-6 z-50 flex items-center gap-1.5 opacity-40 transition-opacity hover:opacity-100"
 	>
 		<button
-			class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white/50 text-slate-600 shadow-sm backdrop-blur transition-all select-none hover:bg-slate-50 hover:text-slate-800"
+			class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white/50 shadow-sm backdrop-blur transition-all select-none hover:bg-slate-50 hover:text-slate-800"
 			title="Zoom Out (Arrow Down)"
 			onclick={zoomOut}
 		>
@@ -3664,11 +3797,11 @@ spec:
 				stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg
 			>
 		</button>
-		<div class="w-8 text-center font-mono text-[10px] font-medium text-slate-500">
+		<div class="w-8 text-center font-mono text-[10px] font-medium">
 			{Math.round(zoom * 100)}%
 		</div>
 		<button
-			class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white/50 text-slate-600 shadow-sm backdrop-blur transition-all select-none hover:bg-slate-50 hover:text-slate-800"
+			class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white/50 shadow-sm backdrop-blur transition-all select-none hover:bg-slate-50 hover:text-slate-800"
 			title="Zoom In (Arrow Up)"
 			onclick={zoomIn}
 		>
@@ -3693,7 +3826,7 @@ spec:
 	{#if copiedText}
 		<div
 			transition:fade={{ duration: 150 }}
-			class="absolute bottom-6 left-6 z-50 flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900 px-4 py-2.5 font-mono text-xs text-emerald-400 shadow-lg"
+			class="absolute bottom-6 left-6 z-50 flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900 px-4 py-2.5 font-mono text-emerald-400 shadow-lg"
 		>
 			<svg class="h-3.5 w-3.5 fill-current" viewBox="0 0 20 20"
 				><path d="M0 11l2-2 5 5L18 3l2 2L7 18z" /></svg
