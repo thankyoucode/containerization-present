@@ -24,6 +24,9 @@
 
 	let copiedText = $state<string | null>(null);
 
+	let activeDockerLabTab = $state('df');
+	let activeTool = $state('kuma');
+
 	const vmLayerInfo: Record<string, { title: string; desc: string; officialRef?: string }> = {
 		app: {
 			title: 'Application',
@@ -2175,66 +2178,323 @@
 							</div>
 						</div>
 
-						<!-- SLIDE 19: FLASK PRACTICAL SUMMARY -->
+						<!-- SLIDE 19: DOCKER RUN PRACTICAL LAB -->
 					{:else if currentSlide === 19}
 						<div class="flex h-full flex-col justify-between">
+							<!-- Header -->
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#2496ED]"></div>
-								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
-									>Practical Lab</span
+								<span class="text-sm font-bold tracking-wider text-slate-500 uppercase"
+									>Docker CLI &bull; Practical Lab Module</span
 								>
 							</div>
 
-							<div class="my-auto space-y-6">
-								<h2 class="text-4xl font-bold tracking-tight text-slate-900">
-									Building and Running: Practical Flask App
-								</h2>
-								<p class="max-w-3xl">
-									Now we will run the Flask app from Slide 14. First, save your files: <code
-										>app.py</code
-									>, <code>requirements.txt</code>, and the <code>Dockerfile</code> in the same directory.
+							<!-- Main Content -->
+							<div class="my-auto space-y-4">
+								<div class="flex items-center justify-between">
+									<h2 class="text-3xl font-bold tracking-tight text-slate-900">
+										Registry Deployment &amp; Custom Image
+									</h2>
+								</div>
+								<p class="max-w-3xl text-base text-slate-700">
+									Master container orchestration fundamentals by first deploying production-ready
+									registry images instantly, then your own custom container specifications using
+									standard Dockerfiles.
 								</p>
 
+								<!-- Interactive Dual Lab Container -->
 								<div class="grid grid-cols-2 gap-6">
-									<div class="space-y-3 rounded-2xl border border-slate-100 bg-slate-50 p-5">
-										<h3 class="font-bold text-slate-800">1. Build the Docker Image</h3>
-										<p class="">
-											Run the build command to read the Dockerfile instructions and compile the
-											layers:
-										</p>
-										<div class="relative rounded-xl bg-slate-900 p-3 font-mono text-slate-100">
-											<button
-												class="absolute top-2 right-2 text-sm text-slate-400 hover:text-white"
-												onclick={() => copyCode('docker build -t flask-app:v1 .')}>Copy</button
-											>
-											docker build -t flask-app:v1 .
+									<!-- Left Side: Official Registry Deployment -->
+									<div
+										class="flex flex-col justify-between space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-5"
+									>
+										<div>
+											<div class="mb-2 flex items-center justify-between">
+												<h3 class="text-lg font-bold text-slate-900">
+													1. Instant Registry Deployment
+												</h3>
+
+												<!-- Tool Switcher Tabs -->
+												<div class="flex space-x-1 rounded-lg bg-slate-200 p-1 font-mono text-xs">
+													<button
+														class="rounded px-2 py-0.5 transition-colors {activeTool === 'kuma'
+															? 'bg-white font-semibold text-slate-900 shadow-sm'
+															: 'text-slate-700 hover:text-slate-900'}"
+														onclick={() => (activeTool = 'kuma')}>Uptime Kuma</button
+													>
+													<button
+														class="rounded px-2 py-0.5 transition-colors {activeTool === 'vault'
+															? 'bg-white font-semibold text-slate-900 shadow-sm'
+															: 'text-slate-700 hover:text-slate-900'}"
+														onclick={() => (activeTool = 'vault')}>Vaultwarden</button
+													>
+													<button
+														class="rounded px-2 py-0.5 transition-colors {activeTool === 'portainer'
+															? 'bg-white font-semibold text-slate-900 shadow-sm'
+															: 'text-slate-700 hover:text-slate-900'}"
+														onclick={() => (activeTool = 'portainer')}>Portainer</button
+													>
+													<button
+														class="rounded px-2 py-0.5 transition-colors {activeTool === 'gator'
+															? 'bg-white font-semibold text-slate-900 shadow-sm'
+															: 'text-slate-700 hover:text-slate-900'}"
+														onclick={() => (activeTool = 'gator')}>FileGator</button
+													>
+												</div>
+											</div>
+
+											<p class="mb-2 text-sm text-slate-700">
+												Launch fully configured enterprise infrastructure directly from public
+												registries with integrated data persistence and automatic service recovery:
+											</p>
 										</div>
-										<p class="text-sm text-slate-400">
-											The <code>-t</code> flag defines the name and tag. The <code>.</code> sets the context.
-										</p>
+
+										<!-- Dynamic Tool Content Box -->
+										<div
+											class="relative rounded-xl bg-slate-900 p-4 font-mono text-sm text-slate-100"
+										>
+											{#if activeTool === 'kuma'}
+												<div>
+													<div
+														class="mb-2 flex items-center justify-between border-b border-slate-800 pb-1 text-xs text-slate-300"
+													>
+														<span>Uptime Kuma (Monitoring Dashboard)</span>
+														<button
+															class="text-slate-300 transition-colors hover:text-white"
+															onclick={() =>
+																copyCode(
+																	'docker run -d -p 3001:3001 -v uptime-kuma:/app/data --name uptime-kuma --restart=always louislam/uptime-kuma:1'
+																)}>Copy</button
+														>
+													</div>
+													<pre class="overflow-x-auto text-slate-100"><code
+															><span class="text-blue-400">docker</span
+															> run -d -p 3001:3001 -v uptime-kuma:/app/data --name uptime-kuma louislam/uptime-kuma:1</code
+														></pre>
+												</div>
+											{:else if activeTool === 'vault'}
+												<div>
+													<div
+														class="mb-2 flex items-center justify-between border-b border-slate-800 pb-1 text-xs text-slate-300"
+													>
+														<span>Vaultwarden (Password Manager)</span>
+														<button
+															class="text-slate-300 transition-colors hover:text-white"
+															onclick={() =>
+																copyCode(
+																	'docker run -d -p 8080:80 -v vw-data:/data --name vaultwarden --restart=always vaultwarden/server:latest'
+																)}>Copy</button
+														>
+													</div>
+													<pre class="overflow-x-auto text-slate-100"><code
+															><span class="text-blue-400">docker</span
+															> run -d -p 8080:80 -v vw-data:/data --name vaultwarden vaultwarden/server:latest</code
+														></pre>
+												</div>
+											{:else if activeTool === 'portainer'}
+												<div>
+													<div
+														class="mb-2 flex items-center justify-between border-b border-slate-800 pb-1 text-xs text-slate-300"
+													>
+														<span>Portainer CE (Container Management GUI)</span>
+														<button
+															class="text-slate-300 transition-colors hover:text-white"
+															onclick={() =>
+																copyCode(
+																	'docker run -d -p 9443:9443 --name portainer --restart=always -v /var/run/docker.sock:/var/run/docker.sock -v portainer_data:/data portainer/portainer-ce:latest'
+																)}>Copy</button
+														>
+													</div>
+													<pre class="overflow-x-auto text-slate-100"><code
+															><span class="text-blue-400">docker</span
+															> run -d -p 9443:9443 -v /var/run/docker.sock:/var/run/docker.sock portainer/portainer-ce:latest</code
+														></pre>
+												</div>
+											{:else}
+												<div>
+													<div
+														class="mb-2 flex items-center justify-between border-b border-slate-800 pb-1 text-xs text-slate-300"
+													>
+														<span>FileGator (Web File Management)</span>
+														<button
+															class="text-slate-300 transition-colors hover:text-white"
+															onclick={() =>
+																copyCode(
+																	'docker run -d -p 8081:80 --name filegator filegator/filegator:latest'
+																)}>Copy</button
+														>
+													</div>
+													<pre class="overflow-x-auto text-slate-100"><code
+															><span class="text-blue-400">docker</span
+															> run -d -p 8081:80 --name filegator filegator/filegator:latest</code
+														></pre>
+												</div>
+											{/if}
+										</div>
+
+										<!-- Footer Info Box -->
+										<div
+											class="space-y-1 rounded-lg border border-blue-200 bg-blue-50 p-3 text-xs text-slate-800"
+										>
+											<div class="font-bold text-blue-900">Operational Insight:</div>
+											<div>
+												Leverages volume flags (<code>-v</code>) for data persistence and port
+												bindings (<code>-p</code>) for instant browser accessibility.
+											</div>
+										</div>
 									</div>
 
-									<div class="space-y-3 rounded-2xl border border-slate-100 bg-slate-50 p-5">
-										<h3 class="font-bold text-slate-800">2. Run the Container</h3>
-										<p class="">Start the container in detached mode, exposing port 5000:</p>
-										<div class="relative rounded-xl bg-slate-900 p-3 font-mono text-slate-100">
-											<button
-												class="absolute top-2 right-2 text-sm text-slate-400 hover:text-white"
-												onclick={() =>
-													copyCode('docker run -d -p 5000:5000 --name webapp flask-app:v1')}
-												>Copy</button
-											>
-											docker run -d -p 5000:5000 --name webapp flask-app:v1
+									<!-- Right Side: Custom Dockerfile & Python Web Microservice App -->
+									<div
+										class="flex flex-col justify-between space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-5"
+									>
+										<div>
+											<div class="mb-2 flex items-center justify-between">
+												<h3 class="text-lg font-bold text-slate-900">
+													2. Custom Application Architecture
+												</h3>
+
+												<!-- Svelte Reactive Tab Switcher -->
+												<div class="flex space-x-1 rounded-lg bg-slate-200 p-1 font-mono text-xs">
+													<button
+														class="rounded-md px-2.5 py-1 transition-colors {activeDockerLabTab ===
+														'df'
+															? 'bg-white font-semibold text-slate-900 shadow-sm'
+															: 'text-slate-700 hover:text-slate-900'}"
+														onclick={() => (activeDockerLabTab = 'df')}>Dockerfile</button
+													>
+													<button
+														class="rounded-md px-2.5 py-1 transition-colors {activeDockerLabTab ===
+														'app'
+															? 'bg-white font-semibold text-slate-900 shadow-sm'
+															: 'text-slate-700 hover:text-slate-900'}"
+														onclick={() => (activeDockerLabTab = 'app')}>app.py</button
+													>
+												</div>
+											</div>
+
+											<p class="mb-2 text-sm text-slate-700">
+												Package custom source code and lightweight runtime dependencies into an
+												immutable production microservice:
+											</p>
 										</div>
-										<p class="text-sm text-slate-400">
-											Visit <code>http://localhost:5000</code> in your browser to verify the application
-											is running.
-										</p>
+
+										<!-- Code View Box with Svelte Conditional Rendering -->
+										<div
+											class="relative rounded-xl bg-slate-900 p-4 font-mono text-xs text-slate-100"
+										>
+											{#if activeDockerLabTab === 'df'}
+												<div>
+													<div
+														class="mb-2 flex items-center justify-between border-b border-slate-800 pb-1 text-xs text-slate-300"
+													>
+														<span>Dockerfile Specification</span>
+														<button
+															class="text-slate-300 transition-colors hover:text-white"
+															onclick={() =>
+																copyCode(
+																	'FROM python:3.11-slim\nWORKDIR /app\nCOPY app.py .\nRUN pip install flask\nEXPOSE 5000\nCMD ["python", "app.py"]'
+																)}>Copy</button
+														>
+													</div>
+													<pre class="overflow-x-auto leading-relaxed text-slate-100"><code
+															><span class="font-bold text-purple-400">FROM</span> python:3.11-slim
+<span class="font-bold text-blue-400">WORKDIR</span> /app
+<span class="font-bold text-blue-400">COPY</span> app.py .
+<span class="font-bold text-emerald-400">RUN</span> pip install flask
+<span class="font-bold text-amber-400">EXPOSE</span> 5000
+<span class="font-bold text-rose-400">CMD</span> ["python", "app.py"]</code
+														></pre>
+												</div>
+											{:else}
+												<div>
+													<div
+														class="mb-2 flex items-center justify-between border-b border-slate-800 pb-1 text-xs text-slate-300"
+													>
+														<span>app.py (Flask Microservice)</span>
+														<button
+															class="text-slate-300 transition-colors hover:text-white"
+															onclick={() =>
+																copyCode(
+																	'from flask import Flask\nimport socket\n\napp = Flask(__name__)\n\n@app.route("/")\ndef home():\n    return f"<h1>Containerized Python Microservice</h1><p>Hostname: {socket.gethostname()}</p>"\n\nif __name__ == "__main__":\n    app.run(host="0.0.0.0", port=5000)'
+																)}>Copy</button
+														>
+													</div>
+													<pre class="overflow-x-auto leading-relaxed text-slate-100"><code
+															><span class="text-purple-400">from</span> flask <span
+																class="text-purple-400">import</span
+															> Flask
+<span class="text-purple-400">import</span> socket
+
+app = Flask(__name__)
+
+<span class="text-blue-400">@app.route</span>(<span class="text-emerald-300">"/"</span>)
+<span class="text-purple-400">def</span> <span class="text-yellow-300">home</span>():
+    <span class="text-purple-400">return</span> <span class="text-emerald-300"
+																>f"&lt;h1&gt;Python Microservice&lt;/h1&gt;&lt;p&gt;ID: &#123;socket.gethostname()&#125;&lt;/p&gt;"</span
+															>
+
+<span class="text-purple-400">if</span> __name__ == <span class="text-emerald-300">"__main__"</span
+															>:
+    app.run(host=<span class="text-emerald-300">"0.0.0.0"</span>, port=<span class="text-amber-300"
+																>5000</span
+															>)</code
+														></pre>
+												</div>
+											{/if}
+										</div>
+
+										<!-- Build & Run command section -->
+										<div class="space-y-2">
+											<div
+												class="relative rounded-xl bg-slate-900 p-3 font-mono text-xs text-slate-100"
+											>
+												<div
+													class="mb-1 flex items-center justify-between border-b border-slate-800 pb-1 text-[10px] text-slate-300"
+												>
+													<span>Compilation &amp; Execution Pipeline</span>
+													<button
+														class="text-slate-300 transition-colors hover:text-white"
+														onclick={() =>
+															copyCode(
+																'docker build -t python-microservice . && docker run -d -p 5000:5000 --name custom-flask-app python-microservice'
+															)}>Copy</button
+													>
+												</div>
+												<pre class="overflow-x-auto text-slate-100"><code
+														><span class="text-blue-400">docker</span
+														> build -t python-microservice . && <span class="text-blue-400"
+															>docker</span
+														> run -d -p 5000:5000 --name custom-flask-app python-microservice</code
+													></pre>
+											</div>
+
+											<!-- Footer Info Box -->
+											<div
+												class="space-y-1 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-xs text-slate-800"
+											>
+												<div class="font-bold text-emerald-900">Architecture Workflow:</div>
+												<div>
+													Builds an immutable layer stack using explicit instruction layers, mapping
+													host port <code>5000</code> to internal server execution.
+												</div>
+											</div>
+										</div>
 									</div>
 								</div>
 							</div>
-							<div class="mt-2 text-sm">
-								Inspect resource usage of the running app using 'docker stats'.
+
+							<!-- Footer note -->
+							<div class="text-sm font-medium text-slate-700">
+								Verify running instances seamlessly via browser access points (<code
+									class="rounded bg-slate-100 px-1.5 py-0.5 font-mono font-semibold text-slate-900"
+									>http://localhost:3001</code
+								>
+								or
+								<code
+									class="rounded bg-slate-100 px-1.5 py-0.5 font-mono font-semibold text-slate-900"
+									>http://localhost:5000</code
+								>).
 							</div>
 						</div>
 
@@ -2448,8 +2708,72 @@ volumes:
 							</div>
 						</div>
 
-						<!-- SLIDE 23: CONTAINER ORCHESTRATION WHY -->
+						<!-- SLIDE 19: EXPRESS & POSTGRESQL COMPOSE PRACTICAL LAB -->
 					{:else if currentSlide === 23}
+						<div class="flex h-full flex-col justify-between">
+							<div class="flex items-center gap-3">
+								<div class="h-6 w-2.5 rounded-full bg-[#2496ED]"></div>
+								<span class="text-sm font-bold tracking-wider text-slate-400 uppercase"
+									>Practical Lab</span
+								>
+							</div>
+
+							<div class="my-auto space-y-6">
+								<h2 class="text-4xl font-bold tracking-tight text-slate-900">
+									Running Node.js &amp; PostgreSQL via Docker Compose
+								</h2>
+								<p class="max-w-3xl">
+									Clone or download the project from <a
+										href="https://github.com/thankyoucode/docker-express-test"
+										target="_blank"
+										class="font-medium text-[#2496ED] underline"
+										>github.com/thankyoucode/docker-express-test</a
+									>
+									(or via
+									<code>git clone https://github.com/thankyoucode/docker-express-test.git</code>).
+								</p>
+
+								<div class="grid grid-cols-2 gap-6">
+									<div class="space-y-3 rounded-2xl border border-slate-100 bg-slate-50 p-5">
+										<h3 class="font-bold text-slate-800">1. Production Multi-Container Up</h3>
+										<p class="">
+											Start both the PostgreSQL database and Express app in background mode:
+										</p>
+										<div class="relative rounded-xl bg-slate-900 p-3 font-mono text-slate-100">
+											<button
+												class="absolute top-2 right-2 text-slate-400 hover:text-white"
+												onclick={() => copyCode('docker compose up --build -d')}>Copy</button
+											>
+											docker compose up --build -d
+										</div>
+										<p>
+											Access your Todo app at <code>http://localhost:3000</code>.
+										</p>
+									</div>
+
+									<div class="space-y-3 rounded-2xl border border-slate-100 bg-slate-50 p-5">
+										<h3 class="font-bold text-slate-800">2. Development Setup (Live Sync)</h3>
+										<p class="">Run the dev compose setup with volume mounting &amp; live logs:</p>
+										<div class="relative rounded-xl bg-slate-900 p-3 font-mono text-slate-100">
+											<button
+												class="absolute top-2 right-2 text-slate-400 hover:text-white"
+												onclick={() =>
+													copyCode('docker compose -f docker-compose-dev.yml up --build -d')}
+												>Copy</button
+											>
+											docker compose -f docker-compose-dev.yml up --build -d
+										</div>
+										<p>Changes to local files reflect instantly inside the container container!</p>
+									</div>
+								</div>
+							</div>
+							<div class="mt-2 text-sm text-slate-500">
+								Clean up containers anytime using <code>docker compose down</code>.
+							</div>
+						</div>
+
+						<!-- SLIDE 23: CONTAINER ORCHESTRATION WHY -->
+					{:else if currentSlide === 24}
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#326CE5]"></div>
@@ -2498,7 +2822,7 @@ volumes:
 						</div>
 
 						<!-- SLIDE 24: WHAT IS KUBERNETES -->
-					{:else if currentSlide === 24}
+					{:else if currentSlide === 25}
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#326CE5]"></div>
@@ -2555,7 +2879,7 @@ volumes:
 						</div>
 
 						<!-- SLIDE 25: KUBERNETES CLUSTER ARCHITECTURE OVERVIEW -->
-					{:else if currentSlide === 25}
+					{:else if currentSlide === 26}
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#326CE5]"></div>
@@ -2612,7 +2936,7 @@ volumes:
 						</div>
 
 						<!-- SLIDE 26: INTERACTIVE KUBERNETES ARCHITECTURE CLICK-TO-INSPECT -->
-					{:else if currentSlide === 26}
+					{:else if currentSlide === 27}
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#326CE5]"></div>
@@ -2765,7 +3089,7 @@ volumes:
 						</div>
 
 						<!-- SLIDE 27: K8S CORE OBJECT: PODS -->
-					{:else if currentSlide === 27}
+					{:else if currentSlide === 28}
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#326CE5]"></div>
@@ -2822,7 +3146,7 @@ volumes:
 						</div>
 
 						<!-- SLIDE 28: K8S CORE OBJECT: DEPLOYMENTS -->
-					{:else if currentSlide === 28}
+					{:else if currentSlide === 29}
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#326CE5]"></div>
@@ -2878,7 +3202,7 @@ volumes:
 						</div>
 
 						<!-- SLIDE 29: PRACTICAL K8S DEPLOYMENT YAML -->
-					{:else if currentSlide === 29}
+					{:else if currentSlide === 30}
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#326CE5]"></div>
@@ -2961,7 +3285,7 @@ spec:
 						</div>
 
 						<!-- SLIDE 30: K8S CORE OBJECT: SERVICES -->
-					{:else if currentSlide === 30}
+					{:else if currentSlide === 31}
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#326CE5]"></div>
@@ -3018,7 +3342,7 @@ spec:
 						</div>
 
 						<!-- SLIDE 31: PRACTICAL K8S SERVICE YAML -->
-					{:else if currentSlide === 31}
+					{:else if currentSlide === 32}
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#326CE5]"></div>
@@ -3094,7 +3418,7 @@ spec:
 						</div>
 
 						<!-- SLIDE 32: K8S CORE OBJECT: CONFIGMAPS & SECRETS -->
-					{:else if currentSlide === 32}
+					{:else if currentSlide === 33}
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#326CE5]"></div>
@@ -3146,7 +3470,7 @@ spec:
 						</div>
 
 						<!-- SLIDE 33: HELM PACKAGING -->
-					{:else if currentSlide === 33}
+					{:else if currentSlide === 34}
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#326CE5]"></div>
@@ -3202,7 +3526,7 @@ spec:
 						</div>
 
 						<!-- SLIDE 34: PRACTICAL KUBERNETES SIMULATION MINIKUBE -->
-					{:else if currentSlide === 34}
+					{:else if currentSlide === 35}
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#326CE5]"></div>
@@ -3283,7 +3607,7 @@ spec:
 						</div>
 
 						<!-- SLIDE 35: PRACTICAL KUBECTL COMMANDS -->
-					{:else if currentSlide === 35}
+					{:else if currentSlide === 36}
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#326CE5]"></div>
@@ -3355,7 +3679,7 @@ spec:
 						</div>
 
 						<!-- SLIDE 36: CI/CD PIPELINE INTEGRATION -->
-					{:else if currentSlide === 36}
+					{:else if currentSlide === 37}
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#FF9900]"></div>
@@ -3574,7 +3898,7 @@ spec:
 						</div>
 
 						<!-- SLIDE 37: SECURITY & MONITORING BEST PRACTICES -->
-					{:else if currentSlide === 37}
+					{:else if currentSlide === 38}
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#FF9900]"></div>
@@ -3633,7 +3957,7 @@ spec:
 						</div>
 
 						<!-- SLIDE 38: MONITORING & OBSERVABILITY -->
-					{:else if currentSlide === 38}
+					{:else if currentSlide === 39}
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-[#FF9900]"></div>
@@ -3681,7 +4005,7 @@ spec:
 						</div>
 
 						<!-- SLIDE 39: OFFICIAL DOCUMENTATION LINKS -->
-					{:else if currentSlide === 39}
+					{:else if currentSlide === 40}
 						<div class="flex h-full flex-col justify-between">
 							<div class="flex items-center gap-3">
 								<div class="h-6 w-2.5 rounded-full bg-slate-800"></div>
